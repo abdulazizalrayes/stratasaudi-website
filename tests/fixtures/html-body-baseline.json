@@ -1,19 +1,45 @@
 {
-  "captured_from": "Owner-approved client-facing About/Governance copy and resource navigation, based on main 66f389db",
-  "captured_at": "2026-11-01",
+  "captured_from": "Riyadh design and short enquiry release based on 6eb2bd0",
+  "captured_at": "2026-12-21",
   "routes": {
-    "/": { "sha256": "2c588adaa1dbed508932bf5b53a5e025c0b32af0e8ecb7ebb1d468bd15856033" },
-    "/about": { "sha256": "6f6ba64720944841571ca2c6561e29bdf49acbe7dda4b5aebd9b71551c7986cf" },
-    "/services": { "sha256": "c5e1d9591fecce74049e2a4816f55cd4346d8c9d33b62e49b82308e0afcfec13" },
-    "/counterparties": { "sha256": "9b6bfb4929f96d4901470d065b4fd78cb93a584f5173e7ef0a7d885d81acd38a" },
-    "/why-saudi": { "sha256": "bedd4692e430f4cd305ae50f04bd5e360f0e2f8452c2f1d3598ebf76239e98e8" },
-    "/insights": { "sha256": "f1893a214ed98f19979c9f766b49dce7444b08b27ca06dcec178f34f68376dee" },
-    "/faq": { "sha256": "fdd0209b530edb227dcd1ae3dd96f588d5d0feb79ce0067dcde671cd86425704" },
-    "/ethics": { "sha256": "f8bad7602c2b9b42be44a21313f88ec39f4bf0e4ffea566174ca93808bb9c947" },
-    "/contact": { "sha256": "731400fb21995640866429f545203dfc328b4e1e1e36fdfcd383fde31a451fd4" },
-    "/privacy": { "sha256": "b1c29c8fc9fe873bed159879d71ce5da195466b11ebcfa25d93f603e284e1412" },
-    "/terms": { "sha256": "cf57ee04bf4f8f41f759afd766e419fca2d7712365c1b463f99da632426d80a5" },
-    "/mandate-checklist": { "sha256": "1e092ffff3afc9cc3514c8accd2b94c37632a49a3b2352f152ad5e35193ea256" },
-    "/fidic-claims-saudi-arabia": { "sha256": "af89d09491e8dc58b856a2b1adc95697d5b4ea8df433dbb2f9f7145c64f4816b" }
+    "/": {
+      "sha256": "0639b0eaf3e0e34ddf8c0a6f2d1f9252b4413de64aab3adf1cdedf3c9c034631"
+    },
+    "/about": {
+      "sha256": "6f6ba64720944841571ca2c6561e29bdf49acbe7dda4b5aebd9b71551c7986cf"
+    },
+    "/services": {
+      "sha256": "c932b0d85b0d741c88e1d5d09a5f6cca78c51833c6c62d0bd73e883d429aa970"
+    },
+    "/counterparties": {
+      "sha256": "db5157b88d363886594011100afc2dac2ad1566bb12b56572ac85915342fd99a"
+    },
+    "/why-saudi": {
+      "sha256": "bedd4692e430f4cd305ae50f04bd5e360f0e2f8452c2f1d3598ebf76239e98e8"
+    },
+    "/insights": {
+      "sha256": "765071fea6202533992d4438c482ac827348db6d8b2bb7893f646693e16e8a9e"
+    },
+    "/faq": {
+      "sha256": "fdd0209b530edb227dcd1ae3dd96f588d5d0feb79ce0067dcde671cd86425704"
+    },
+    "/ethics": {
+      "sha256": "f8bad7602c2b9b42be44a21313f88ec39f4bf0e4ffea566174ca93808bb9c947"
+    },
+    "/contact": {
+      "sha256": "032de74b85ca20f2c9dcc3f00bb6ca28e2a022b2c64f142580b93e01258fb742"
+    },
+    "/privacy": {
+      "sha256": "b1c29c8fc9fe873bed159879d71ce5da195466b11ebcfa25d93f603e284e1412"
+    },
+    "/terms": {
+      "sha256": "cf57ee04bf4f8f41f759afd766e419fca2d7712365c1b463f99da632426d80a5"
+    },
+    "/mandate-checklist": {
+      "sha256": "1e092ffff3afc9cc3514c8accd2b94c37632a49a3b2352f152ad5e35193ea256"
+    },
+    "/fidic-claims-saudi-arabia": {
+      "sha256": "2dc845abcefc34a99cd2a775dc6e621e00f9674d639e64f1af6f7a0ead6e37e2"
+    }
   }
 }

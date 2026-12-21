@@ -123,10 +123,10 @@ Due diligence services for mega-project procurement. We conduct comprehensive ve
 
 Let's explore how Strata Risk Advisory can support your risk management and dispute resolution objectives.
 
-[Enquire Now](https://www.stratasaudi.com/#contact)
+[Enquire Now](https://www.stratasaudi.com/contact)
 
 ## Public Links
-- [Enquire Now](https://www.stratasaudi.com/#contact)
+- [Enquire Now](https://www.stratasaudi.com/contact)
 
 ## Public JSON-LD Structured Data
 ```json

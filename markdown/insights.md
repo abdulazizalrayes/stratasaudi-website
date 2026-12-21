@@ -60,29 +60,25 @@ March 2026
 
 [Read More &rarr;](https://www.stratasaudi.com/fidic-claims-saudi-arabia)
 
-Pre-Contract
+Field note
 
-## Pre-Contract Risk Review: Why It Matters Before You Sign
+## Before signing, test one access milestone
 
-Early identification of contractual risks can prevent costly disputes later. Discover the critical areas to review before signing, including payment terms, liability clauses, and insurance requirements.
+Pick the first activity that requires site access. Compare the tender programme with the handover schedule and the scope matrix. If the dates differ, identify who can confirm the working assumption before pricing.
 
-Coming Soon
+[Discuss your project &rarr;](https://www.stratasaudi.com/contact)
 
-[Read More &rarr;](https://www.stratasaudi.com/insights#)
+Field note
 
-Dispute Resolution
+## Separate an event from its effect
 
-## Navigating Construction Disputes in the GCC: A Technical Perspective
+A late drawing establishes a date. Check whether the crew had access, materials and a usable predecessor activity on that date. Record competing explanations before estimating the effect on completion.
 
-Construction disputes in the GCC region present unique challenges. Explore technical approaches to dispute readiness, including expert determination, DAB processes, and commercial strategies tailored to regional contexts.
-
-Coming Soon
-
-[Read More &rarr;](https://www.stratasaudi.com/insights#)
+[Discuss your project &rarr;](https://www.stratasaudi.com/contact)
 
 ## Public Links
 - [Read More →](https://www.stratasaudi.com/fidic-claims-saudi-arabia)
-- [Read More →](https://www.stratasaudi.com/insights#)
+- [Discuss your project →](https://www.stratasaudi.com/contact)
 
 ## Public JSON-LD Structured Data
 ```json

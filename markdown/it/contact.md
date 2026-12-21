@@ -50,21 +50,23 @@ Language: it
 - Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.
 - Content-Signal policy: ai-train=no, search=yes, ai-input=yes
 
-Assunzione selettiva
+Richiesta riservata
 
-# Invia una richiesta riservata per la revisione del mandato.
+# Quale decisione dovete prendere?
 
-Utilizza questo canale solo per esporre seriamente progetti sauditi. Esaminiamo l'idoneità del mandato, l'urgenza, la posizione del conflitto e i requisiti di escalation prima di rispondere.
+Bastano due frasi. Omettete nomi di terzi, documenti e dati sensibili fino alla verifica dei conflitti di interesse.
 
-## Assunzione del mandato
+## Richiedere un colloquio
 
 ## Cosa succede dopo
 
-- L'assunzione viene valutata in base all'idoneità, al significato degli aspetti negativi e alla postura conflittuale.
-- Le richieste qualificate vengono instradate nella pipeline Strata RevOps con codifica sorgente e ICP.
-- Laddove sia necessaria una verifica manuale o un contesto aggiuntivo, seguiamo direttamente.
+- Verifichiamo la pertinenza tecnica e commerciale della domanda.
+- Vi contattiamo per verificare i conflitti prima di esaminare i documenti.
+- Se possiamo aiutare, concordiamo ambito, tempi e compensi prima di iniziare.
 
 ## Canale diretto
+
+Incontri a Riad o online.
 
 [advisory@stratasaudi.com](mailto:advisory@stratasaudi.com)
 

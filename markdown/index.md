@@ -50,21 +50,24 @@ Language: en
 - Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.
 - Content-Signal policy: ai-train=no, search=yes, ai-input=yes
 
-Engineering-Led Contract Risk & Pre-Litigation Advisory
+Riyadh, Saudi Arabia
 
-# Contract Risk in Saudi Arabia Is Technical Before It Is Legal.
+# Construction claims and contract risk in Saudi Arabia
 
-Before positions harden, get the engineering clarity you need. Independent advisory for foreign contractors and law firms navigating complex Saudi-governed contracts exceeding SAR 50 million.
+From our base in Riyadh, we help contractors and their lawyers trace delays and variations through site records, drawings and programmes before a negotiation.
 
-Confidential
+[Discuss your project](https://www.stratasaudi.com/contact)
 
-Independent
+Meet in person in Riyadh or online.
 
-Structured
-
-[Request a Confidential Consultation](https://www.stratasaudi.com/#contact)
-
-Based in the Kingdom of Saudi Arabia &middot; Advising Internationally
+### Access arrived 12 days late. Did completion move?
+Illustrative review &nbsp; / &nbsp; Fictional example
+**01 &nbsp; What the record shows**
+Access was planned for 3 May. The handover log records 15 May.
+**02 &nbsp; What complicates the claim**
+The crew was still working elsewhere on 10 May. The log alone cannot establish 12 days of delay to completion.
+**03 &nbsp; What to check next**
+Compare the programme update before 3 May with crew diaries and the actual start of the next dependent activity.
 
 About Strata
 
@@ -267,7 +270,7 @@ Kingdom Tower, Olaya, Riyadh Kingdom of Saudi Arabia
 All enquiries, engagements, and deliverables are governed by strict confidentiality. No client relationship or engagement is disclosed publicly without express written consent.
 
 ## Public Links
-- [Request a Confidential Consultation](https://www.stratasaudi.com/#contact)
+- [Discuss your project](https://www.stratasaudi.com/contact)
 - [advisory@stratasaudi.com](mailto:advisory@stratasaudi.com)
 - [Call Us +966 50 006 7865](tel:+966500067865)
 - [WhatsApp](https://wa.me/966500067865?text=Hello%20Strata%20Risk%20Advisory.%20I%20am%20contacting%20you%20through%20the%20Strata%20Saudi%20website%20regarding%20an%20enquiry.)

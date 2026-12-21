@@ -123,10 +123,10 @@ Servizi di due diligence per l'approvvigionamento di megaprogetti. Conduciamo va
 
 Esploriamo come Strata Risk Advisory può supportare i tuoi obiettivi di gestione del rischio e risoluzione delle controversie.
 
-[Richiedi informazioni adesso](https://www.stratasaudi.com/it#contact)
+[Richiedi informazioni adesso](https://www.stratasaudi.com/it/contact)
 
 ## Public Links
-- [Richiedi informazioni adesso](https://www.stratasaudi.com/it#contact)
+- [Richiedi informazioni adesso](https://www.stratasaudi.com/it/contact)
 
 ## Public JSON-LD Structured Data
 ```json

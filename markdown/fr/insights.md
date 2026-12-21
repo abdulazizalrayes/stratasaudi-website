@@ -60,29 +60,25 @@ mars 2026
 
 [Lire la suite →](https://www.stratasaudi.com/fr/fidic-claims-saudi-arabia)
 
-Pré-contrat
+Note de terrain
 
-## Examen des risques pré-contrat : pourquoi c'est important avant de signer
+## Vérifiez une date d’accès avant signature
 
-L’identification précoce des risques contractuels peut éviter des litiges coûteux par la suite. Découvrez les domaines critiques à examiner avant de signer, notamment les conditions de paiement, les clauses de responsabilité et les exigences en matière d'assurance.
+Pour la première tâche exigeant l’accès, comparez planning d’offre, remise du site et répartition des travaux. Faites confirmer tout écart avant chiffrage.
 
-À venir
+[Parler de votre projet →](https://www.stratasaudi.com/fr/contact)
 
-[Lire la suite →](https://www.stratasaudi.com/fr/insights#)
+Note de terrain
 
-Résolution des litiges
+## Distinguer l’événement de son effet
 
-## Naviguer dans les conflits de construction dans le CCG : une perspective technique
+Un plan tardif donne une date. Vérifiez accès, matériaux et travaux préalables. Consignez les autres causes possibles avant de chiffrer le retard.
 
-Les différends de construction dans la région du CCG présentent des défis particuliers. Explorez des approches techniques de préparation aux différends, notamment l'appréciation d'experts, les processus DAB et les stratégies commerciales adaptées aux contextes régionaux.
-
-À venir
-
-[Lire la suite →](https://www.stratasaudi.com/fr/insights#)
+[Parler de votre projet →](https://www.stratasaudi.com/fr/contact)
 
 ## Public Links
 - [Lire la suite →](https://www.stratasaudi.com/fr/fidic-claims-saudi-arabia)
-- [Lire la suite →](https://www.stratasaudi.com/fr/insights#)
+- [Parler de votre projet →](https://www.stratasaudi.com/fr/contact)
 
 ## Public JSON-LD Structured Data
 ```json

@@ -50,21 +50,23 @@ Language: en
 - Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.
 - Content-Signal policy: ai-train=no, search=yes, ai-input=yes
 
-Selective intake
+Confidential enquiry
 
-# Submit a confidential enquiry for mandate review.
+# What decision are you facing?
 
-Use this channel for serious Saudi project exposure only. We review mandate fit, urgency, conflict posture, and escalation requirements before responding.
+A sentence or two is enough. Leave out names of other parties, documents and sensitive details until we check for conflicts.
 
-## Mandate intake
+## Request a conversation
 
 ## What happens next
 
-- Intake is screened for fit, downside significance, and conflict posture.
-- Qualified enquiries are routed into the Strata RevOps pipeline with source and ICP tagging.
-- Where manual verification or extra context is needed, we follow up directly.
+- We check whether the question fits our engineering and commercial work.
+- We contact you to check conflicts before reviewing records.
+- If we can help, we agree the scope, timing and fees before starting.
 
 ## Direct channel
+
+Meet in person in Riyadh or online.
 
 [advisory@stratasaudi.com](mailto:advisory@stratasaudi.com)
 

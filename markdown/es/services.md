@@ -123,10 +123,10 @@ Servicios de debida diligencia para la contratación de megaproyectos. Realizamo
 
 Exploremos cómo Strata Risk Advisory puede respaldar sus objetivos de gestión de riesgos y resolución de disputas.
 
-[Preguntar ahora](https://www.stratasaudi.com/es#contact)
+[Preguntar ahora](https://www.stratasaudi.com/es/contact)
 
 ## Public Links
-- [Preguntar ahora](https://www.stratasaudi.com/es#contact)
+- [Preguntar ahora](https://www.stratasaudi.com/es/contact)
 
 ## Public JSON-LD Structured Data
 ```json

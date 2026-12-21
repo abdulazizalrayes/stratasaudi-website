@@ -219,9 +219,6 @@ function validate(payload) {
      errors.email = "Please enter a valid email format.";
    }
    if (!payload.company) errors.company = "Please provide your company or organization name.";
-   if (!payload.country) errors.country = "Please select your country of operation.";
-   if (!payload.mandateType) errors.mandateType = "Please specify the type of mandate you're seeking.";
-   if (!payload.counterpartyType) errors.counterpartyType = "Please identify your counterparty category.";
    if (!payload.message) errors.message = "Please describe your project exposure and the judgment you require.";
    if (!payload.conflictCheckAcknowledged) {
      errors.conflictCheckAcknowledged = "Please acknowledge that mandate review is subject to conflict and fit checks.";
@@ -265,6 +262,7 @@ function serializeTouchpoint(label, touchpoint) {
 function buildMessage(payload) {
   const rows = [
     ["Submitted at", new Date().toISOString()],
+    ["Enquiry reference", payload.reference || ""],
     ["Name", payload.name],
     ["Email", payload.email],
     ["Role", payload.role || ""],
@@ -666,9 +664,12 @@ module.exports = async (req, res) => {
       return;
     }
 
+      payload.reference = crypto.randomUUID();
+      let delivery = "smtp";
       if (payload.qualificationStatus === "suspected_solicitation") {
         try {
           await quarantineSolicitation(payload);
+          delivery = "junk";
         } catch (_error) {
           // Preserve the enquiry if the recoverable spam folder is unavailable.
           console.warn("strata_contact_quarantine_fallback");
@@ -678,6 +679,10 @@ module.exports = async (req, res) => {
         await sendLeadEmail(payload);
       }
 
+      // Reconcile transport acceptance with mail review without logging sender or content.
+      console.info?.("strata_enquiry_accepted", {
+        reference: payload.reference, delivery, status: payload.qualificationStatus,
+      });
       const auxiliaryResults = await Promise.allSettled([
         sendGa4MeasurementProtocolEvent(payload),
       ]);
@@ -691,7 +696,7 @@ module.exports = async (req, res) => {
         }
       });
 
-      // Store lead score and mandate type in cookie for thank-you page to access
+      // Preserve legacy response cookies for existing integrations.
       const cookies = [
         buildClientCookie("strata_lead_score", payload.leadScore.toString()),
         buildClientCookie("strata_mandate_type", payload.mandateType),

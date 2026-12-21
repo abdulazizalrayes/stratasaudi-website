@@ -60,29 +60,25 @@ Marzo 2026
 
 [Leggi di più→](https://www.stratasaudi.com/it/fidic-claims-saudi-arabia)
 
-Pre-contratto
+Nota di cantiere
 
-## Analisi precontrattuale del rischio: perché è importante prima di firmare
+## Verificate una data di accesso prima della firma
 
-L’identificazione precoce dei rischi contrattuali può prevenire costose controversie successive. Scopri le aree critiche da rivedere prima di firmare, inclusi i termini di pagamento, le clausole di responsabilità e i requisiti assicurativi.
+Per la prima attività con accesso confrontate programma di gara, consegne e matrice delle competenze. Individuate chi chiarirà le differenze prima del preventivo.
 
-Prossimamente
+[Parliamo del progetto →](https://www.stratasaudi.com/it/contact)
 
-[Leggi di più→](https://www.stratasaudi.com/it/insights#)
+Nota di cantiere
 
-Risoluzione delle controversie
+## Distinguere evento ed effetto
 
-## Navigare nelle controversie edilizie nel GCC: una prospettiva tecnica
+Un disegno tardivo indica una data. Verificate accesso, materiali e attività precedenti. Annotate altre cause prima di stimare il ritardo finale.
 
-Le controversie di costruzione nella regione del GCC presentano sfide particolari. Esplora approcci tecnici alla preparazione delle controversie, inclusi valutazione esperta, processi DAB e strategie commerciali adatte ai contesti regionali.
-
-Prossimamente
-
-[Leggi di più→](https://www.stratasaudi.com/it/insights#)
+[Parliamo del progetto →](https://www.stratasaudi.com/it/contact)
 
 ## Public Links
 - [Leggi di più→](https://www.stratasaudi.com/it/fidic-claims-saudi-arabia)
-- [Leggi di più→](https://www.stratasaudi.com/it/insights#)
+- [Parliamo del progetto →](https://www.stratasaudi.com/it/contact)
 
 ## Public JSON-LD Structured Data
 ```json

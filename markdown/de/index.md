@@ -50,21 +50,24 @@ Language: de
 - Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.
 - Content-Signal policy: ai-train=no, search=yes, ai-input=yes
 
-Von Ingenieuren geleitete Beratung zu Vertragsrisiken und vorprozessualen Auseinandersetzungen
+Riad, Saudi-Arabien
 
-# Das Vertragsrisiko in Saudi-Arabien ist zuerst technisch, bevor es rechtlich wird.
+# Bauansprüche und Vertragsrisiken in Saudi-Arabien
 
-Bevor sich Positionen verhärten, schaffen Sie die technische Klarheit, die Sie benötigen. Unabhängige Beratung für ausländische Auftragnehmer und Anwaltskanzleien bei komplexen, saudi-arabischem Recht unterliegenden Verträgen über SAR 50 Millionen.
+Von Riad aus helfen wir Auftragnehmern und ihren Anwälten, vor Verhandlungen Verzögerungen und Änderungen anhand von Bautagebüchern, Zeichnungen und Terminplänen nachzuvollziehen.
 
-Vertraulich
+[Projekt besprechen](https://www.stratasaudi.com/de/contact)
 
-Unabhängig
+Persönliche Termine in Riad oder online.
 
-Strukturiert
-
-[Fordern Sie eine vertrauliche Beratung an](https://www.stratasaudi.com/de#contact)
-
-Sitz im Königreich Saudi-Arabien · Internationale Beratung
+### Zugang 12 Tage später. Verschiebt sich die Fertigstellung?
+Musterprüfung / Fiktiver Fall
+**01 Belegte Fakten**
+Zugang am 3. Mai geplant, am 15. Mai dokumentiert.
+**02 Was den Anspruch erschwert**
+Am 10. Mai war das Team anderweitig eingesetzt. Das Protokoll allein belegt keine 12 Tage Endverzug.
+**03 Nächste Prüfung**
+Terminplan vor dem 3. Mai mit Tagesberichten und tatsächlichem Beginn des Nachfolgevorgangs vergleichen.
 
 Über Strata
 
@@ -267,7 +270,7 @@ Kingdom Tower, Olaya, Riad Königreich Saudi-Arabien
 Alle Anfragen, Aufträge und Leistungen unterliegen strengster Vertraulichkeit. Ohne ausdrückliche schriftliche Zustimmung werden keine Kundenbeziehungen oder Engagements öffentlich bekannt gegeben.
 
 ## Public Links
-- [Fordern Sie eine vertrauliche Beratung an](https://www.stratasaudi.com/de#contact)
+- [Projekt besprechen](https://www.stratasaudi.com/de/contact)
 - [advisory@stratasaudi.com](mailto:advisory@stratasaudi.com)
 - [Rufen Sie uns an +966 50 006 7865](tel:+966500067865)
 - [WhatsApp](https://wa.me/966500067865?text=Hello%20Strata%20Risk%20Advisory.%20I%20am%20contacting%20you%20through%20the%20Strata%20Saudi%20website%20regarding%20an%20enquiry.)

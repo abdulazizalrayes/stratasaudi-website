@@ -60,29 +60,25 @@ marzo 2026
 
 [Leer más →](https://www.stratasaudi.com/es/fidic-claims-saudi-arabia)
 
-Precontrato
+Nota de obra
 
-## Revisión de riesgos previa al contrato: por qué es importante antes de firmar
+## Compruebe una fecha de acceso antes de firmar
 
-La identificación temprana de los riesgos contractuales puede evitar disputas costosas en el futuro. Descubra las áreas críticas que debe revisar antes de firmar, incluidas las condiciones de pago, las cláusulas de responsabilidad y los requisitos de seguro.
+Para la primera tarea con acceso, compare programa de oferta, entregas y matriz de alcance. Identifique quién aclara diferencias antes de cotizar.
 
-Muy pronto
+[Consultar su proyecto →](https://www.stratasaudi.com/es/contact)
 
-[Leer más →](https://www.stratasaudi.com/es/insights#)
+Nota de obra
 
-Resolución de disputas
+## Separe el hecho de su efecto
 
-## Navegando las disputas sobre construcción en el CCG: una perspectiva técnica
+Un plano tardío fija una fecha. Compruebe el acceso, los materiales y las tareas previas. Anote otras causas antes de estimar el retraso final.
 
-Las disputas de construcción en la región del CCG presentan desafíos particulares. Explore enfoques técnicos de preparación ante disputas, incluida la determinación experta, los procesos DAB y estrategias comerciales adaptadas a los contextos regionales.
-
-Muy pronto
-
-[Leer más →](https://www.stratasaudi.com/es/insights#)
+[Consultar su proyecto →](https://www.stratasaudi.com/es/contact)
 
 ## Public Links
 - [Leer más →](https://www.stratasaudi.com/es/fidic-claims-saudi-arabia)
-- [Leer más →](https://www.stratasaudi.com/es/insights#)
+- [Consultar su proyecto →](https://www.stratasaudi.com/es/contact)
 
 ## Public JSON-LD Structured Data
 ```json

@@ -123,10 +123,10 @@ Language: ar
 
 دعنا نستكشف كيف يمكن لـ Strata Risk Advisory أن تدعم أهدافك في إدارة المخاطر وحل النزاعات.
 
-[استفسر الآن](https://www.stratasaudi.com/ar#contact)
+[استفسر الآن](https://www.stratasaudi.com/ar/contact)
 
 ## Public Links
-- [استفسر الآن](https://www.stratasaudi.com/ar#contact)
+- [استفسر الآن](https://www.stratasaudi.com/ar/contact)
 
 ## Public JSON-LD Structured Data
 ```json

@@ -123,10 +123,10 @@ Services de diligence raisonnable pour l’approvisionnement de mégaprojets. No
 
 Explorons comment Strata Risk Advisory peut soutenir vos objectifs de gestion des risques et de résolution des litiges.
 
-[Renseignez-vous maintenant](https://www.stratasaudi.com/fr#contact)
+[Renseignez-vous maintenant](https://www.stratasaudi.com/fr/contact)
 
 ## Public Links
-- [Renseignez-vous maintenant](https://www.stratasaudi.com/fr#contact)
+- [Renseignez-vous maintenant](https://www.stratasaudi.com/fr/contact)
 
 ## Public JSON-LD Structured Data
 ```json

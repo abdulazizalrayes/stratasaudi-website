@@ -123,10 +123,10 @@ Due-Diligence-Dienstleistungen für die Beschaffung von Großprojekten. Wir füh
 
 Lassen Sie uns untersuchen, wie Strata Risk Advisory Ihre Risikomanagement- und Streitbeilegungsziele unterstützen kann.
 
-[Jetzt anfragen](https://www.stratasaudi.com/de#contact)
+[Jetzt anfragen](https://www.stratasaudi.com/de/contact)
 
 ## Public Links
-- [Jetzt anfragen](https://www.stratasaudi.com/de#contact)
+- [Jetzt anfragen](https://www.stratasaudi.com/de/contact)
 
 ## Public JSON-LD Structured Data
 ```json

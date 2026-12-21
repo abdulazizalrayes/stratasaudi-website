@@ -50,7 +50,7 @@ Language: it
 - Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.
 - Content-Signal policy: ai-train=no, search=yes, ai-input=yes
 
-Architettura dell'ICP
+A chi consigliamo
 
 # Diversa esposizione saudita, diverso atteggiamento consultivo.
 

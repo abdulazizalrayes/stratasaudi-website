@@ -50,21 +50,23 @@ Language: fr
 - Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.
 - Content-Signal policy: ai-train=no, search=yes, ai-input=yes
 
-Apport sélectif
+Demande confidentielle
 
-# Soumettez une demande confidentielle pour l’examen du mandat.
+# Quelle décision devez-vous prendre ?
 
-Utilisez ce canal uniquement pour une exposition sérieuse de projets saoudiens. Nous examinons l’adéquation du mandat, l’urgence, la situation de conflit et les exigences en matière d’escalade avant de répondre.
+Une ou deux phrases suffisent. Omettez noms des tiers, documents et données sensibles avant le contrôle des conflits d’intérêts.
 
-## Prise de mandat
+## Demander un entretien
 
 ## Que se passe-t-il ensuite
 
-- Les candidatures sont examinées en fonction de leur adéquation, de l'importance des inconvénients et de la posture conflictuelle.
-- Les demandes qualifiées sont acheminées vers le pipeline Strata RevOps avec marquage source et ICP.
-- Lorsqu'une vérification manuelle ou un contexte supplémentaire est nécessaire, nous effectuons un suivi directement.
+- Nous vérifions si la demande relève de nos compétences techniques et commerciales.
+- Nous vous contactons pour vérifier les conflits avant tout examen des pièces.
+- Si nous pouvons intervenir, nous convenons du périmètre, du délai et des honoraires avant de commencer.
 
 ## Canal direct
+
+Rencontre à Riyad ou en ligne.
 
 [advisory@stratasaudi.com](mailto:advisory@stratasaudi.com)
 

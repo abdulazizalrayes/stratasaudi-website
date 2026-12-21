@@ -50,21 +50,23 @@ Language: es
 - Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.
 - Content-Signal policy: ai-train=no, search=yes, ai-input=yes
 
-Ingesta selectiva
+Consulta confidencial
 
-# Envíe una consulta confidencial para la revisión del mandato.
+# ¿Qué decisión debe tomar?
 
-Utilice este canal únicamente para exposición seria de proyectos saudíes. Revisamos la adecuación del mandato, la urgencia, la postura del conflicto y los requisitos de escalamiento antes de responder.
+Bastan dos frases. Omita nombres de terceros, documentos y datos sensibles hasta comprobar posibles conflictos de intereses.
 
-## Admisión de mandato
+## Solicitar una conversación
 
 ## ¿Qué pasa después?
 
-- La ingesta se evalúa para determinar su idoneidad, importancia negativa y postura de conflicto.
-- Las consultas calificadas se dirigen al canal Strata RevOps con etiquetado de origen e ICP.
-- Cuando se necesita verificación manual o contexto adicional, hacemos un seguimiento directo.
+- Comprobamos si la consulta encaja en nuestro ámbito técnico y comercial.
+- Le contactamos para revisar conflictos antes de estudiar documentos.
+- Si podemos ayudar, acordaremos alcance, plazos y honorarios antes de empezar.
 
 ## canal directo
+
+Reuniones presenciales en Riad o en línea.
 
 [advisory@stratasaudi.com](mailto:advisory@stratasaudi.com)
 

@@ -29,7 +29,7 @@ const enquiries = [
 offers.forEach((text) => assert.equal(classifyContactIntent(text), "suspected_solicitation"));
 enquiries.forEach((text) => assert.equal(classifyContactIntent(text), "pending_review"));
 
-async function run(message, failQuarantine = false, failMail = false) {
+async function run(message, failQuarantine = false, failMail = false, brief = false) {
   const file = path.resolve(__dirname, "../api/lead-intake.js");
   const calls = { mail: 0, quarantine: 0, events: [] };
   const context = vm.createContext({
@@ -49,6 +49,7 @@ async function run(message, failQuarantine = false, failMail = false) {
     country: "Saudi Arabia", mandateType: "pre_contract_risk_review", counterpartyType: "epc",
     urgency: "immediate", conflictCheckAcknowledged: true, message,
   };
+  if (brief) for (const key of ["country","mandateType","counterpartyType","urgency"]) delete payload[key];
   const req = Readable.from([JSON.stringify(payload)]);
   req.method = "POST";
   req.headers = { "content-type": "application/json", host: "www.stratasaudi.com", origin: "https://www.stratasaudi.com" };
@@ -82,6 +83,10 @@ async function run(message, failQuarantine = false, failMail = false) {
   assert(appended.flags.includes("$Junk"));
   assert(appended.message.includes("Qualification status: suspected_solicitation"));
   assert(loggedOut);
+  const brief = await run(enquiries[2], false, false, true);
+  assert.equal(brief.res.statusCode, 200);
+  assert.equal(brief.calls.mail, 1);
+  assert.equal(brief.calls.events[0].events[0].params.qualification_status, "pending_review");
   const spam = await run(offers[0]);
   assert.equal(spam.res.statusCode, 200);
   assert.equal(spam.calls.quarantine, 1);

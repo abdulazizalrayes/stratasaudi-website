@@ -60,29 +60,25 @@ März 2026
 
 [Weiterlesen →](https://www.stratasaudi.com/de/fidic-claims-saudi-arabia)
 
-Vorvertrag
+Praxishinweis
 
-## Risikoprüfung vor Vertragsabschluss: Warum es wichtig ist, bevor Sie unterschreiben
+## Vor Unterschrift einen Zugangstermin prüfen
 
-Eine frühzeitige Erkennung vertraglicher Risiken kann später kostspielige Streitigkeiten verhindern. Entdecken Sie die kritischen Bereiche, die Sie vor der Unterzeichnung überprüfen sollten, einschließlich Zahlungsbedingungen, Haftungsklauseln und Versicherungsanforderungen.
+Für die erste Aufgabe mit Zugang Angebotsplan, Übergaben und Leistungsmatrix abgleichen. Vor Kalkulation klären, wer Abweichungen bestätigt.
 
-Demnächst verfügbar
+[Projekt besprechen →](https://www.stratasaudi.com/de/contact)
 
-[Weiterlesen →](https://www.stratasaudi.com/de/insights#)
+Praxishinweis
 
-Streitbeilegung
+## Ereignis und Wirkung trennen
 
-## Beilegung von Baustreitigkeiten im Golf-Kooperationsrat: Eine technische Perspektive
+Ein verspäteter Plan belegt ein Datum. Prüfen Sie Zugang, Material und Vorarbeiten. Erfassen Sie andere Ursachen vor der Bewertung des Endtermins.
 
-Baustreitigkeiten in der GCC-Region stellen besondere Herausforderungen dar. Erkunden Sie technische Ansätze zur Streitvorbereitung, einschließlich fachlicher Bewertung, DAB-Prozessen und kommerzieller Strategien, die auf regionale Kontexte zugeschnitten sind.
-
-Demnächst verfügbar
-
-[Weiterlesen →](https://www.stratasaudi.com/de/insights#)
+[Projekt besprechen →](https://www.stratasaudi.com/de/contact)
 
 ## Public Links
 - [Weiterlesen →](https://www.stratasaudi.com/de/fidic-claims-saudi-arabia)
-- [Weiterlesen →](https://www.stratasaudi.com/de/insights#)
+- [Projekt besprechen →](https://www.stratasaudi.com/de/contact)
 
 ## Public JSON-LD Structured Data
 ```json

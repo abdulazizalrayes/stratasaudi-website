@@ -50,21 +50,24 @@ Language: fr
 - Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.
 - Content-Signal policy: ai-train=no, search=yes, ai-input=yes
 
-Conseil en matière de risques contractuels et de pré-contentieux dirigé par l'ingénierie
+Riyad, Arabie saoudite
 
-# Le risque contractuel en Arabie saoudite est d'abord technique avant d'être juridique.
+# Réclamations et risques contractuels dans la construction en Arabie saoudite
 
-Avant que les positions ne se figent, obtenez la clarté d'ingénierie nécessaire. Conseil indépendant pour entrepreneurs étrangers et cabinets d'avocats confrontés à des contrats complexes régis par le droit saoudien et dépassant SAR 50 millions.
+Depuis Riyad, nous aidons les entrepreneurs et leurs avocats à retracer retards et modifications à partir des journaux de chantier, plans et plannings avant les négociations.
 
-Confidentiel
+[Parlons de votre projet](https://www.stratasaudi.com/fr/contact)
 
-Indépendant
+Rencontre à Riyad ou en ligne.
 
-Structuré
-
-[Demander une consultation confidentielle](https://www.stratasaudi.com/fr#contact)
-
-Basé au Royaume d'Arabie saoudite · Conseil international
+### Accès retardé de 12 jours. La fin des travaux a-t-elle glissé ?
+Extrait illustratif / Cas fictif
+**01 Les faits établis**
+Accès prévu le 3 mai, consigné le 15 mai.
+**02 La difficulté**
+Le 10 mai, l’équipe travaillait ailleurs. Le registre seul ne prouve pas 12 jours de retard final.
+**03 À vérifier ensuite**
+Comparez le planning antérieur au 3 mai aux journaux des équipes et au début réel de la tâche dépendante.
 
 À propos de Strata
 
@@ -267,7 +270,7 @@ Tour du Royaume, Olaya, Riyad Royaume d'Arabie saoudite
 Toutes les demandes, engagements et livrables sont régis par la stricte confidentialité. Aucune relation ou engagement client n'est divulgué publiquement sans consentement écrit exprès.
 
 ## Public Links
-- [Demander une consultation confidentielle](https://www.stratasaudi.com/fr#contact)
+- [Parlons de votre projet](https://www.stratasaudi.com/fr/contact)
 - [advisory@stratasaudi.com](mailto:advisory@stratasaudi.com)
 - [Appelez-nous +966 50 006 7865](tel:+966500067865)
 - [WhatsApp](https://wa.me/966500067865?text=Hello%20Strata%20Risk%20Advisory.%20I%20am%20contacting%20you%20through%20the%20Strata%20Saudi%20website%20regarding%20an%20enquiry.)

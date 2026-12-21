@@ -50,21 +50,23 @@ Language: de
 - Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.
 - Content-Signal policy: ai-train=no, search=yes, ai-input=yes
 
-Selektive Einnahme
+Vertrauliche Anfrage
 
-# Senden Sie eine vertrauliche Anfrage zur Mandatsprüfung.
+# Welche Entscheidung steht an?
 
-Benutzen Sie diesen Kanal nur für die Bekanntmachung ernsthafter saudischer Projekte. Bevor wir reagieren, überprüfen wir die Eignung des Mandats, die Dringlichkeit, die Konfliktsituation und die Eskalationsanforderungen.
+Zwei Sätze genügen. Bitte vor der Konfliktprüfung keine Namen Dritter, Unterlagen oder sensiblen Angaben senden.
 
-## Mandatsaufnahme
+## Gespräch anfragen
 
 ## Was passiert als nächstes?
 
-- Die Aufnahme wird auf Eignung, negative Bedeutung und Konfliktsituation überprüft.
-- Qualifizierte Anfragen werden mit Quell- und ICP-Tagging in die Pipeline Strata RevOps weitergeleitet.
-- Wenn eine manuelle Überprüfung oder zusätzlicher Kontext erforderlich ist, reagieren wir direkt.
+- Wir prüfen, ob die Frage zu unserer technischen und kaufmännischen Tätigkeit passt.
+- Wir kontaktieren Sie zur Konfliktprüfung vor der Dokumentensichtung.
+- Bei Eignung vereinbaren wir vor Beginn Umfang, Zeitplan und Honorar.
 
 ## Direkter Kanal
+
+Persönliche Termine in Riad oder online.
 
 [advisory@stratasaudi.com](mailto:advisory@stratasaudi.com)
 
