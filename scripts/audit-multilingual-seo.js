@@ -38,7 +38,10 @@ for (const page of PAGE_SEO_ROUTES) {
     expect(countMatches(/rel="alternate"\s+hreflang="/g, html) === SUPPORTED_LANGUAGES.length + 1, `${route}: hreflang count mismatch`);
     expect(html.includes('<meta property="og:title"'), `${route}: Open Graph title missing`);
     expect(html.includes('<meta property="og:description"'), `${route}: Open Graph description missing`);
-    expect(html.includes('<meta property="og:image" content="https://www.stratasaudi.com/og-image.png">'), `${route}: Open Graph image missing`);
+    expect(html.includes('<meta property="og:image" content="https://www.stratasaudi.com/og-image.png?v=20261221">'), `${route}: Open Graph image missing`);
+    for (const asset of ["favicon.svg", "favicon.png", "apple-touch-icon.png", "manifest.json"]) {
+      expect(html.split('href="/' + asset + '?v=20261221"').length === 2, route + ": missing or duplicate " + asset);
+    }
     expect(html.includes('<meta name="twitter:card" content="summary_large_image">'), `${route}: Twitter card missing`);
     expect(html.includes('<meta name="twitter:title"'), `${route}: Twitter title missing`);
     expect(html.includes('<meta name="twitter:description"'), `${route}: Twitter description missing`);
