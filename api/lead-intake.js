@@ -311,15 +311,18 @@ function smtpAddress(value) {
   return address;
 }
 
-function dotStuff(value) {
-  return String(value || "")
-    .replace(/\r?\n/g, "\r\n")
-    .replace(/^\./gm, "..");
+// Fold both alternatives into MIME-safe lines. A single long HTML table row
+// can otherwise be rewritten by the relay after the message is signed.
+function mimeBody(value) {
+  const normalized = String(value || "").replace(/\r\n?|\n/g, "\r\n");
+  return (Buffer.from(normalized, "utf8").toString("base64").match(/.{1,76}/g) || []).join("\r\n");
 }
 
 function buildRawEmail({ from, to, replyTo, subject, text, html }) {
   const boundary = `strata-${Date.now()}-${crypto.randomBytes(16).toString("hex")}`;
   return [
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@stratasaudi.com>`,
     `From: "Strata Saudi Website" <${smtpAddress(from)}>`,
     `To: <${smtpAddress(to)}>`,
     `Reply-To: <${smtpAddress(replyTo)}>`,
@@ -329,15 +332,15 @@ function buildRawEmail({ from, to, replyTo, subject, text, html }) {
     "",
     `--${boundary}`,
     "Content-Type: text/plain; charset=UTF-8",
-    "Content-Transfer-Encoding: 8bit",
+    "Content-Transfer-Encoding: base64",
     "",
-    dotStuff(text),
+    mimeBody(text),
     "",
     `--${boundary}`,
     "Content-Type: text/html; charset=UTF-8",
-    "Content-Transfer-Encoding: 8bit",
+    "Content-Transfer-Encoding: base64",
     "",
-    dotStuff(html),
+    mimeBody(html),
     "",
     `--${boundary}--`,
     "",
@@ -447,7 +450,7 @@ async function sendSmtpMail({ host, port, secure, user, pass, from, to, replyTo,
     await expectSmtp(readLine, [250, 251], "RCPT TO");
     writeSmtp(socket, "DATA");
     await expectSmtp(readLine, [354], "DATA");
-    socket.write(`${buildRawEmail({ from, to, replyTo, subject, text, html })}\r\n.\r\n`);
+    socket.write(`${buildRawEmail({ from, to, replyTo, subject, text, html })}.\r\n`);
     await expectSmtp(readLine, [250], "message body");
     writeSmtp(socket, "QUIT");
   } finally {

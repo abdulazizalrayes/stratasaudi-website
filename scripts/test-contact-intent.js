@@ -87,7 +87,22 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
   await vm.runInContext('quarantineSolicitation({email:"test@example.com",company:"Synthetic",message:"Synthetic offer",qualificationStatus:"suspected_solicitation"})', quarantineContext);
   assert.equal(appended.folder, "Junk");
   assert(appended.flags.includes("$Junk"));
-  assert(appended.message.includes("Qualification status: suspected_solicitation"));
+  function alternatives(raw) {
+    assert(!raw.split("\r\n").some(line => Buffer.byteLength(line) > 998));
+    assert.match(raw, /Message-ID: <[^>]+@stratasaudi\.com>/);
+    const parts = [...raw.matchAll(/Content-Transfer-Encoding: base64\r\n\r\n([a-zA-Z0-9+/=\r\n]+?)\r\n--strata-/g)];
+    assert.equal(parts.length, 2);
+    return parts.map(([, part]) => {
+      assert(part.split("\r\n").every(line => line.length <= 76));
+      return Buffer.from(part, "base64").toString("utf8");
+    });
+  }
+  assert(alternatives(appended.message)[0].includes("Qualification status: suspected_solicitation"));
+  const long = "طلب مراجعة ".repeat(500) + "\n.\nآخر سطر";
+  const formatted = quarantineContext.buildRawEmail({from:"test@example.com", to:"test@example.com", replyTo:"test@example.com",
+    subject:"Internal check", text:long, html:"<p>" + long + "</p>"});
+  const expected = long.replace(/\n/g, "\r\n");
+  assert.deepEqual(alternatives(formatted), [expected, "<p>" + expected + "</p>"]);
   assert(loggedOut);
   // Statement-level SMTP stub checks the QA envelope without connecting to a server.
   quarantineContext.process.env = { SMTP_USER: "advisory@stratasaudi.com", SMTP_PASS: "synthetic" };
