@@ -7,7 +7,7 @@ const payload = {
   name: "Strata Contact Smoke Test",
   email: "advisory@stratasaudi.com",
   role: "Internal diagnostic",
-  company: "Strata Risk Advisory",
+  company: "Strata QA " + stamp,
   country: "Saudi Arabia",
   counterpartyType: "other",
   mandateType: "technical_opinion",
@@ -39,7 +39,7 @@ async function main() {
     body = text ? JSON.parse(text) : null;
   } catch (_error) {}
 
-  if (!response.ok || !body || body.ok !== true) {
+  if (!response.ok || !body || body.ok !== true || !body.qaReference || body.trackSubmission !== false) {
     throw new Error(`Contact smoke test failed with HTTP ${response.status}: ${text}`);
   }
 
@@ -50,7 +50,7 @@ async function main() {
         endpoint,
         status: response.status,
         message: body.message,
-        leadScore: body.leadScore,
+        qaReference: body.qaReference,
       },
       null,
       2,

@@ -112,7 +112,7 @@ Paperclip environment control:
 
 Google-system ownership control:
 
-- The canonical Google owner account for Strata Saudi systems is `abdulaziz.alrayes@gmail.com`.
+- Use only the verified Strata Google owner already recorded in the private Strata operating instructions. Keep the account address out of public files.
 - This applies to Google Analytics, Google Tag Manager, Google Search Console, and related Google property administration unless the board explicitly records a change.
 - Do not ask the board again which Google account owns Strata unless there is direct evidence of an ownership change.
 - If Google verification fails, treat it first as a browser-session, profile, permission-propagation, or account-switching problem inside Chrome, not as uncertainty about the canonical owner account.

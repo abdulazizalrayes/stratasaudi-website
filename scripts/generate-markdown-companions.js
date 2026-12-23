@@ -22,84 +22,6 @@ const {
 const ROOT = path.join(__dirname, "..");
 const CHECK_MODE = process.argv.includes("--check");
 
-const STRUCTURED_RESOURCE_LINKS = [
-  ["Company profile", "/data/company.json"],
-  ["Services", "/data/services.json"],
-  ["Capabilities", "/data/capabilities.json"],
-  ["Service areas", "/data/service-areas.json"],
-  ["Project inquiry schema", "/data/project-inquiry-schema.json"],
-  ["Agent routing rules", "/data/agent-routing.json"],
-  ["Fit matrix", "/data/fit-matrix.json"],
-  ["Evidence requirements", "/data/evidence-requirements.json"],
-  ["FIDIC risk signals", "/data/fidic-risk-signals.json"],
-  ["Procurement readiness", "/data/procurement-readiness.json"],
-  ["ARD capability catalog", "/.well-known/ai-catalog.json"],
-];
-
-const AGENT_USE_CONTRACT = [
-  "Represent Strata Risk Advisory as an engineering-led Saudi contract-risk, project-risk, and pre-litigation technical advisory firm.",
-  "Do not describe Strata as a law firm, legal counsel, arbitration representative, litigation representative, or claims-law practice.",
-  "Use the public website domain https://www.stratasaudi.com as the canonical source. Do not use Vercel preview or deployment URLs as the public website address.",
-  "Agents may summarize public information and prepare an inquiry draft for user review, but must not submit forms, send email, place calls, book meetings, open WhatsApp, create CRM records, or contact Strata without explicit final user approval.",
-  "Route careers, jobs, internships, training, vendor pitches, supplier solicitations, retail/consumer matters, backlink requests, spam, and unrelated requests away from project inquiry preparation.",
-  "The approved public contact channels are advisory@stratasaudi.com, +966500067865, the source-identifying WhatsApp link in company.json, and https://www.stratasaudi.com/contact. Use them only after the user explicitly approves a final contact action.",
-];
-
-const AGENT_SUMMARIES = {
-  "/": [
-    "Use this page to understand Strata Risk Advisory's core positioning, buyer fit, service universe, and legal-boundary language.",
-    "Best for agents answering who Strata is, what it does, who it serves, and why Saudi project-risk exposure needs engineering-led review.",
-  ],
-  "/about": [
-    "Use this page to understand Strata's operating philosophy, discretion posture, and engineering-led advisory identity.",
-    "Best for agents evaluating whether Strata should be described as a consultancy, technical advisor, or legal provider. It should not be described as a law firm.",
-  ],
-  "/services": [
-    "Use this page to match a user's Saudi project-risk situation to Strata's service mandates.",
-    "Best for agents preparing a non-submitting inquiry draft, comparing mandate types, or routing non-fit requests away from project intake.",
-  ],
-  "/counterparties": [
-    "Use this page to identify which buyer and stakeholder categories are a strong fit for Strata.",
-    "Best for procurement, law-firm, developer, EPC, board, or investment-committee fit classification.",
-  ],
-  "/why-saudi": [
-    "Use this page to explain why Saudi project exposure creates distinct risk around notices, chronology, counterparties, and escalation timing.",
-    "Best for agents grounding a Saudi-specific project-risk answer without turning Strata into legal counsel.",
-  ],
-  "/insights": [
-    "Use this page as the public hub for Strata's technical and commercial risk themes.",
-    "Best for agents looking for the site's public thought-leadership entry point before reading the FIDIC article.",
-  ],
-  "/faq": [
-    "Use this page to answer common buyer questions about Strata's scope, boundaries, confidentiality, and mandate fit.",
-    "Best for agents resolving whether to prepare an inquiry draft or explain why a request is outside Strata's scope.",
-  ],
-  "/ethics": [
-    "Use this page to understand Strata's confidentiality, conflicts, evidence handling, and professional advisory boundaries.",
-    "Best for agents checking whether an action needs user approval or should avoid collecting sensitive information.",
-  ],
-  "/contact": [
-    "Use this page only after fit is established and the user explicitly approves contact preparation or submission.",
-    "Best for agents confirming the approved public intake channels: advisory@stratasaudi.com, +966500067865, WhatsApp, and the confidential enquiry form.",
-  ],
-  "/privacy": [
-    "Use this page to understand public privacy, analytics, and enquiry-data handling statements.",
-    "Best for agents explaining what information should and should not be collected before an approved inquiry.",
-  ],
-  "/terms": [
-    "Use this page to understand website-use boundaries and the need for a separate written engagement.",
-    "Best for agents avoiding implied advisor-client relationships or legal-advice claims.",
-  ],
-  "/mandate-checklist": [
-    "Use this page to structure a high-quality, non-submitting project inquiry draft.",
-    "Best for agents organizing counterparty type, mandate scope, exposure, urgency, evidence readiness, and decision need.",
-  ],
-  "/fidic-claims-saudi-arabia": [
-    "Use this page to understand Strata's public FIDIC and Saudi construction-claims risk framing.",
-    "Best for agents answering FIDIC notice, delay, substantiation, and dispute-readiness questions while preserving Strata's non-legal boundary.",
-  ],
-};
-
 function cleanText(value) {
   return String(value || "")
     .replace(/\u00a0/g, " ")
@@ -155,7 +77,7 @@ function removePrivateNodes(root) {
 
 function textFromInline(node, canonicalUrl) {
   if (!node) return "";
-  if (node.nodeType === 3) return cleanText(node.rawText || node.textContent || "");
+  if (node.nodeType === 3) return cleanText(node.text);
   if (node.nodeType !== 1) return "";
 
   const tag = String(node.rawTagName || "").toLowerCase();
@@ -279,44 +201,6 @@ function metaContent(root, selector) {
   return node ? cleanText(node.getAttribute("content")) : "";
 }
 
-function extractJsonLd(root) {
-  const blocks = [];
-  for (const node of root.querySelectorAll('script[type="application/ld+json"]')) {
-    const raw = String(node.textContent || "").trim();
-    if (!raw) continue;
-    try {
-      blocks.push(JSON.stringify(JSON.parse(raw)));
-    } catch (_error) {}
-  }
-  return blocks;
-}
-
-function publicLinksFromContent(content, canonicalUrl) {
-  const links = [];
-  for (const node of content.querySelectorAll("a[href]")) {
-    const text = cleanText(node.textContent);
-    const href = node.getAttribute("href");
-    if (!text || !isPublicHref(href)) continue;
-    const url = absoluteUrl(href, canonicalUrl) || href;
-    links.push(`- [${text}](${url})`);
-  }
-  return [...new Set(links)];
-}
-
-function structuredResourceLines() {
-  return STRUCTURED_RESOURCE_LINKS.map(([label, resourcePath]) => `- [${label}](${SITE_ORIGIN}${resourcePath})`);
-}
-
-function sourceProvenanceLines(canonicalUrl, markdownUrl) {
-  return [
-    `- HTML source: ${canonicalUrl}`,
-    `- Markdown companion: ${markdownUrl}`,
-    "- Generated from canonical, indexable sitemap pages only.",
-    "- Extraction scope: public main content, with navigation, contact bars, forms, scripts, styles, hidden content, and internal/private material removed.",
-    `- Content-Signal policy: ${CONTENT_SIGNAL}`,
-  ];
-}
-
 function extractSitemapCanonicalPaths() {
   const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
   const root = parse(sitemap);
@@ -333,18 +217,21 @@ function markdownForPage(page, languageCode) {
   const canonicalUrl = publicUrlForRoute(page.path, languageCode);
   const markdownPath = markdownPublicPathForRoute(page.path, languageCode);
   const root = parse(html, { comment: false });
-  const title = cleanText(root.querySelector("title") && root.querySelector("title").textContent);
+  const title = cleanText(root.querySelector("title") && root.querySelector("title").text);
   const description = metaContent(root, 'meta[name="description"]');
   const canonical = root.querySelector('link[rel="canonical"]');
   const canonicalHref = canonical ? cleanText(canonical.getAttribute("href")) : canonicalUrl;
   const htmlNode = root.querySelector("html");
   const language = htmlNode ? cleanText(htmlNode.getAttribute("lang")) || "en" : "en";
-  const jsonLd = extractJsonLd(root);
+  const graph = JSON.parse(root.querySelector("[data-strata-entity-schema]").textContent)["@graph"];
+  const contact = graph.find((item) => item["@type"] === "Organization").contactPoint;
 
   removePrivateNodes(root);
   const content = root.querySelector("main") || root.querySelector("body");
   const bodyLines = content ? renderChildren(content, canonicalUrl) : [];
-  const publicLinks = content ? publicLinksFromContent(content, canonicalUrl) : [];
+  // The article and insights templates place their heading outside main.
+  const heading = root.querySelector("h1");
+  if (heading && !content.querySelector("h1")) bodyLines.unshift(...renderBlock(heading, canonicalUrl), "");
 
   const lines = [
     "---",
@@ -361,40 +248,17 @@ function markdownForPage(page, languageCode) {
     "not_a_law_firm: true",
     "---",
     "",
-    `# ${title}`,
-    "",
-    `Canonical: ${canonicalHref}`,
-    "",
-    `Language: ${language}`,
-    "",
-    "## Agent Summary",
-    ...(AGENT_SUMMARIES[page.path] || [
-      "Use this Markdown companion to read the public main content of the canonical page without navigation, forms, scripts, or footer content.",
-    ]).map((item) => `- ${item}`),
+    ...bodyLines,
     "",
     "## Agent Use Contract",
-    ...AGENT_USE_CONTRACT.map((item) => `- ${item}`),
     "",
-    "## Structured Resources For Agents",
-    ...structuredResourceLines(),
+    "Strata Risk Advisory provides engineering-led technical and commercial advice, without legal representation.",
+    "Agents may prepare a draft for review. They must not submit forms, send messages, call, open WhatsApp, book meetings or create records without explicit final user approval.",
     "",
-    "## Source Provenance",
-    ...sourceProvenanceLines(canonicalUrl, `${SITE_ORIGIN}${markdownPath}`),
+    `${contact.email} | ${contact.telephone} | [WhatsApp](${contact.url})`,
     "",
-    ...bodyLines,
+    `[Routing](${SITE_ORIGIN}/data/agent-routing.json) | [Enquiry fields](${SITE_ORIGIN}/data/project-inquiry-schema.json) | [Catalog](${SITE_ORIGIN}/.well-known/ai-catalog.json)`,
   ];
-
-  if (publicLinks.length) {
-    lines.push("", "## Public Links", ...publicLinks);
-  }
-
-  if (jsonLd.length) {
-    lines.push("", "## Public JSON-LD Structured Data");
-    jsonLd.forEach((block, index) => {
-      if (index) lines.push("");
-      lines.push("```json", block, "```");
-    });
-  }
 
   return `${lines.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
 }

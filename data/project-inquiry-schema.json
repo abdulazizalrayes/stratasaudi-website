@@ -1,5 +1,5 @@
 {
-  "schema_version": "2026-06-20",
+  "schema_version": "2026-12-23",
   "purpose": "Prepare a project inquiry package for human review. This schema must not be used by agents to submit forms or email Strata without explicit user approval.",
   "canonical_submission_url": "https://www.stratasaudi.com/contact",
   "approval_required_before_submission": true,
@@ -25,7 +25,7 @@
     },
     "country": {
       "type": "string",
-      "required_for_submission": true
+      "required_for_submission": false
     },
     "counterpartyType": {
       "type": "string",
@@ -37,7 +37,7 @@
         "board",
         "other"
       ],
-      "required_for_submission": true
+      "required_for_submission": false
     },
     "mandateType": {
       "type": "string",
@@ -49,7 +49,7 @@
         "vendor_risk_assessment",
         "board_risk_briefing"
       ],
-      "required_for_submission": true
+      "required_for_submission": false
     },
     "projectStage": {
       "type": "string",

@@ -29,19 +29,24 @@ const enquiries = [
 offers.forEach((text) => assert.equal(classifyContactIntent(text), "suspected_solicitation"));
 enquiries.forEach((text) => assert.equal(classifyContactIntent(text), "pending_review"));
 
-async function run(message, failQuarantine = false, failMail = false, brief = false) {
+async function run(message, failQuarantine = false, failMail = false, brief = false, overrides = {}, failGA = false) {
   const file = path.resolve(__dirname, "../api/lead-intake.js");
-  const calls = { mail: 0, quarantine: 0, events: [] };
+  const calls = { mail: 0, quarantine: 0, events: [], logs: [] };
   const context = vm.createContext({
     require: createRequire(file), module: { exports: {} }, Buffer, URL, Date,
-    console: { warn() {}, error() {} },
+    console: { info(name, record) { calls.logs.push({name, ...record}); }, warn() {}, error() {} },
     process: { env: { GA_MEASUREMENT_ID: "test", GA_API_SECRET: "synthetic" } },
-    fetch: async (_url, options) => { calls.events.push(JSON.parse(options.body)); return { ok: true }; },
+    AbortSignal,
+    fetch: async (_url, options) => {
+      if (failGA) throw new Error("Synthetic GA failure");
+      calls.events.push(JSON.parse(options.body));
+      return { ok: true };
+    },
     setTimeout, clearTimeout, calls, failQuarantine, failMail,
   });
   vm.runInContext(fs.readFileSync(file, "utf8"), context);
   vm.runInContext(`
-    sendLeadEmail = async () => { calls.mail++; if (failMail) throw new Error("synthetic SMTP failure"); };
+    sendLeadEmail = async payload => { calls.mail++; calls.submission = payload; calls.body = buildMessage(payload).text; if (failMail) throw new Error("synthetic SMTP failure"); };
     quarantineSolicitation = async () => { calls.quarantine++; if (failQuarantine) throw new Error("synthetic IMAP failure"); };
   `, context);
   const payload = {
@@ -50,6 +55,7 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
     urgency: "immediate", conflictCheckAcknowledged: true, message,
   };
   if (brief) for (const key of ["country","mandateType","counterpartyType","urgency"]) delete payload[key];
+  Object.assign(payload, overrides);
   const req = Readable.from([JSON.stringify(payload)]);
   req.method = "POST";
   req.headers = { "content-type": "application/json", host: "www.stratasaudi.com", origin: "https://www.stratasaudi.com" };
@@ -78,23 +84,104 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
     }, module: { exports: {} }, Buffer, URL, Date, console, process: { env: {} },
   });
   vm.runInContext(fs.readFileSync(file, "utf8"), quarantineContext);
-  await vm.runInContext('quarantineSolicitation({email:"test@example.com",company:"Synthetic",message:"Synthetic offer",leadScore:0,qualificationStatus:"suspected_solicitation"})', quarantineContext);
+  await vm.runInContext('quarantineSolicitation({email:"test@example.com",company:"Synthetic",message:"Synthetic offer",qualificationStatus:"suspected_solicitation"})', quarantineContext);
   assert.equal(appended.folder, "Junk");
   assert(appended.flags.includes("$Junk"));
   assert(appended.message.includes("Qualification status: suspected_solicitation"));
   assert(loggedOut);
+  // Statement-level SMTP stub checks the QA envelope without connecting to a server.
+  quarantineContext.process.env = { SMTP_USER: "advisory@stratasaudi.com", SMTP_PASS: "synthetic" };
+  let envelope;
+  quarantineContext.sendSmtpMail = async (payload) => { envelope = payload; };
+  await quarantineContext.sendLeadEmail({
+    qualificationStatus: "internal_qa", reference: "offline-001", message: "offline",
+    email: "advisory@stratasaudi.com", company: "Strata QA offline-001",
+  });
+  assert.equal(envelope.subject, "[Strata QA] offline-001");
+  assert.equal(envelope.to, "advisory@stratasaudi.com");
+  assert.equal(envelope.from, envelope.to);
+  const socket = new (require("node:events").EventEmitter)();
+  const readLine = quarantineContext.createLineReader(socket);
+  const pending = readLine();
+  socket.emit("close");
+  await assert.rejects(pending, /SMTP connection closed/);
+  await assert.rejects(readLine(), /SMTP connection closed/);
   const brief = await run(enquiries[2], false, false, true);
   assert.equal(brief.res.statusCode, 200);
   assert.equal(brief.calls.mail, 1);
   assert.equal(brief.calls.events[0].events[0].params.qualification_status, "pending_review");
+  assert.equal(brief.res.body.trackSubmission, true);
+  assert.equal(brief.calls.logs[0].name, "strata_enquiry_accepted");
+  assert(brief.calls.body.includes(brief.calls.logs[0].reference));
+  assert(!brief.calls.body.includes("Lead score"));
+  assert(!("leadScore" in brief.res.body));
+  const qaFields = {email: "advisory@stratasaudi.com", company: "Strata QA offline-001"};
+  const qa = await run(enquiries[0], false, false, true, qaFields);
+  assert.equal(qa.calls.mail, 1);
+  assert.equal(qa.calls.logs[0].name, "strata_enquiry_qa");
+  assert.equal(qa.calls.logs[0].status, "internal_qa");
+  assert.equal(qa.res.body.qaReference, qa.calls.logs[0].reference);
+  assert(qa.calls.body.includes(qa.res.body.qaReference));
+  assert.equal(qa.res.body.trackSubmission, false);
+  assert.equal(qa.calls.events.length, 0);
+  for (const mismatch of [
+    {company: qaFields.company}, {email: qaFields.email},
+    {...qaFields, company: "Strata QA"}, {...qaFields, company: "strata qa labelled"},
+    {...qaFields, email: "advisory+test@stratasaudi.com"},
+    {leadSource: "internal_qa", trackSubmission: false},
+  ]) {
+    const real = await run(enquiries[0], false, false, true, mismatch);
+    assert.equal(real.res.body.trackSubmission, true);
+    assert.equal(real.calls.mail, 1);
+    assert.equal(real.calls.events.length, 1);
+  }
+  const saved = await run(enquiries[0], false, false, true, {website:"autofill"});
+  assert.equal(saved.calls.quarantine, 1);
+  assert.equal(saved.res.body.trackSubmission, false);
+  assert.equal(saved.calls.events.length, 0);
+  const emptyBot = await run("", false, false, true, {website: "bot"});
+  assert.equal(emptyBot.res.body.trackSubmission, false);
+  assert.equal(emptyBot.calls.mail + emptyBot.calls.quarantine, 0);
+  for (const invalid of [{name:""}, {email:"invalid"}, {company:""}, {message:""}, {conflictCheckAcknowledged:false}]) {
+    const response = await run(enquiries[0], false, false, true, invalid);
+    assert.equal(response.res.statusCode, 422);
+    assert.equal(response.calls.mail + response.calls.events.length + response.calls.logs.length, 0);
+  }
+  const ordinaryFailure = await run(enquiries[0], false, true, true);
+  assert.equal(ordinaryFailure.res.statusCode, 500);
+  assert.equal(ordinaryFailure.calls.logs.length + ordinaryFailure.calls.events.length, 0);
+  const gaFailure = await run(enquiries[0], false, false, true, {}, true);
+  assert.equal(gaFailure.res.statusCode, 200);
+  assert.equal(gaFailure.calls.mail, 1);
+  assert.equal(gaFailure.calls.logs.length, 1);
+  const longQuestion = "a".repeat(5100) + " tail";
+  const attributed = await run(longQuestion, false, false, true, {
+    pageUrl:"https://www.stratasaudi.com/ar/contact?private-detail#private-detail",
+    referrer:"https://example.com/private-detail",
+    firstTouch: {campaign:"readiness", source:"test@example.com", referrer:"https://example.com/private-detail", landing_page:"https://www.stratasaudi.com/?private-detail"},
+    gaClientId:"123.456", gaSessionId: "1712345678"
+  });
+  assert(attributed.calls.body.includes(longQuestion));
+  assert(attributed.calls.body.includes("readiness"));
+  assert(!attributed.calls.body.includes("private-detail"));
+  const mp = attributed.calls.events[0];
+  assert.equal(mp.client_id, "123.456");
+  assert.equal(mp.events[0].params.session_id, 1712345678);
+  assert.equal(mp.events[0].params.form_page, "https://www.stratasaudi.com/ar/contact");
+  assert(!JSON.stringify(mp).includes("private-detail"));
+  assert(!JSON.stringify(mp).includes("lead_score"));
+  assert(!JSON.stringify(mp).includes(attributed.calls.logs[0].reference));
+  assert(!("session_id" in brief.calls.events[0].events[0].params));
   const spam = await run(offers[0]);
   assert.equal(spam.res.statusCode, 200);
   assert.equal(spam.calls.quarantine, 1);
   assert.equal(spam.calls.mail, 0);
   assert.equal(spam.calls.events.length, 0);
-  assert.equal(spam.res.body.leadScore, 0);
+  assert.equal(spam.res.body.trackSubmission, false);
+  assert.equal(spam.calls.logs[0].name, "strata_enquiry_quarantined");
   const fallback = await run(offers[1], true);
   assert.equal(fallback.calls.mail, 1);
+  assert.equal(fallback.res.body.trackSubmission, false);
   assert.equal(fallback.calls.events.length, 0);
   assert.equal(fallback.res.statusCode, 200);
   const failed = await run(offers[1], true, true);

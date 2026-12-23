@@ -76,17 +76,26 @@ function sanitizeEnum(value, allowedValues) {
   return allowedValues.has(normalized) ? normalized : "";
 }
 
+function campaignTag(value) {
+  return typeof value === "string" && /^[a-z0-9][a-z0-9._-]{0,79}$/i.test(value) && !/\d{8}/.test(value) ? value : "";
+}
+
+function referrerOrigin(value) {
+  try {
+    const parsed = new URL(value);
+    return /^https?:$/.test(parsed.protocol) ? parsed.origin : "";
+  } catch (_) { return ""; }
+}
+
 function normalizeTouchpoint(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   return {
-    source: sanitize(value.source, 255),
-    medium: sanitize(value.medium, 255),
-    campaign: sanitize(value.campaign, 255),
-    content: sanitize(value.content, 255),
-    term: sanitize(value.term, 255),
-    referrer: sanitize(value.referrer, 1000),
-    landing_page: sanitize(value.landing_page, 1000),
-    captured_at: sanitize(value.captured_at, 255),
+    source: campaignTag(value.source),
+    medium: campaignTag(value.medium),
+    campaign: campaignTag(value.campaign),
+    referrer: referrerOrigin(value.referrer),
+    landing_page: normalizePublicUrl(value.landing_page),
+    captured_at: /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value.captured_at) ? value.captured_at : "",
   };
 }
 
@@ -145,25 +154,17 @@ function assertJsonRequest(req) {
   }
 }
 
-function normalizePublicUrl(value) {
-  const raw = sanitize(value, 1000);
-  if (!raw) return "";
+function normalizePublicUrl(value, contactOnly = false) {
+  if (!value) return "";
   try {
-    const parsed = new URL(raw, "https://www.stratasaudi.com");
-    if (
-      parsed.protocol === "https:" &&
-      /^([a-z0-9-]+\.)*stratasaudi\.com$/i.test(parsed.hostname)
-    ) {
-      return parsed.toString();
-    }
-  } catch (_error) {}
+    const parsed = new URL(value, "https://www.stratasaudi.com");
+    if (parsed.origin !== "https://www.stratasaudi.com") return "";
+    const valid = contactOnly
+      ? /^\/(?:(?:ar|de|es|fr|it)\/)?contact\/?$/
+      : /^\/[a-z0-9/-]*$/;
+    if (valid.test(parsed.pathname)) return parsed.origin + parsed.pathname;
+  } catch (_) {}
   return "";
-}
-
-function normalizeGa4ClientId(value) {
-  const raw = sanitize(value, 255);
-  if (raw) return raw;
-  return generateRandomClientId();
 }
 
 async function readJsonBody(req) {
@@ -188,27 +189,6 @@ async function readJsonBody(req) {
     error.statusCode = 400;
     throw error;
   }
-}
-
-function leadScore(payload) {
-  let score = 0;
-  const premiumMandates = {
-    pre_contract_risk_review: 22,
-    project_risk_oversight: 25,
-    pre_litigation_advisory: 25,
-    technical_opinion: 20,
-    vendor_risk_assessment: 16,
-    board_risk_briefing: 18,
-  };
-  const urgencyWeights = { immediate: 16, this_month: 10, this_quarter: 6, monitoring: 2 };
-  const counterpartyWeights = { epc: 16, developer: 14, law_firm: 15, investor: 13, board: 13, other: 6 };
-  score += premiumMandates[payload.mandateType] || 6;
-  score += urgencyWeights[payload.urgency] || 0;
-  score += counterpartyWeights[payload.counterpartyType] || 0;
-  if (payload.projectValueBand === "500m_plus") score += 12;
-  if (payload.confidentialityRequired) score += 4;
-  if (payload.conflictCheckAcknowledged) score += 3;
-  return Math.min(score, 100);
 }
 
 function validate(payload) {
@@ -280,7 +260,6 @@ function buildMessage(payload) {
     ["Session ID", payload.sessionId || ""],
     ["Referrer", payload.referrer || ""],
     ["User agent", payload.userAgent || "unknown"],
-    ["Lead score", String(payload.leadScore)],
     ["Qualification status", payload.qualificationStatus || "pending_review"],
     ...serializeTouchpoint("First touch", payload.firstTouch),
     ...serializeTouchpoint("Latest touch", payload.latestTouch),
@@ -368,6 +347,13 @@ function buildRawEmail({ from, to, replyTo, subject, text, html }) {
 function createLineReader(socket) {
   let buffer = "";
   const waiters = [];
+  let failure;
+  function fail() {
+    failure = new Error("SMTP connection closed.");
+    while (waiters.length) waiters.shift().reject(failure);
+  }
+  socket.once("error", fail);
+  socket.once("close", fail);
 
   socket.on("data", (chunk) => {
     buffer += chunk.toString("utf8");
@@ -380,13 +366,14 @@ function createLineReader(socket) {
       if (index < 0) return;
       const line = buffer.slice(0, index + 1);
       buffer = buffer.slice(index + 1);
-      waiters.shift()(line.replace(/\r?\n$/, ""));
+      waiters.shift().resolve(line.replace(/\r?\n$/, ""));
     }
   }
 
   return function readLine() {
-    return new Promise((resolve) => {
-      waiters.push(resolve);
+    return new Promise((resolve, reject) => {
+      if (failure) return reject(failure);
+      waiters.push({ resolve, reject });
       flush();
     });
   };
@@ -509,7 +496,9 @@ async function sendLeadEmail(payload) {
     from: fromAddress,
     to: destination,
     replyTo: payload.email,
-    subject: `New Strata Saudi enquiry from ${payload.company}`,
+    subject: payload.qualificationStatus === "internal_qa"
+      ? "[Strata QA] " + payload.reference
+      : "New Strata Saudi enquiry from " + payload.company,
     text,
     html,
   });
@@ -554,29 +543,28 @@ async function sendGa4MeasurementProtocolEvent(payload) {
   try {
     const url = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(measurementId)}&api_secret=${encodeURIComponent(apiSecret)}`;
     
-    const clientId = normalizeGa4ClientId(payload.sessionId);
+    // Only a native GA identifier pair can associate a browser session.
     const eventData = {
-      client_id: clientId,
+      client_id: payload.gaClientId || generateRandomClientId(),
       events: [{
         name: "lead_submission",
-        timestamp_micros: Date.now() * 1000,
         params: {
-          session_id: clientId,
+          ...(payload.gaClientId && payload.gaSessionId ? { session_id: Number(payload.gaSessionId) } : {}),
           engagement_time_msec: 1,
-          lead_score: payload.leadScore,
           mandate_type: payload.mandateType,
           urgency: payload.urgency,
           confidentiality_required: payload.confidentialityRequired ? 1 : 0,
           counterparty_type: payload.counterpartyType,
           project_value_band: payload.projectValueBand || "",
           qualification_status: "pending_review",
-          form_page: "https://www.stratasaudi.com/contact"
+          form_page: payload.pageUrl
         }
       }]
     };
 
     const response = await fetch(url, {
       method: 'POST',
+      signal: AbortSignal.timeout(1500),
       headers: {
         'Content-Type': 'application/json'
       },
@@ -588,7 +576,7 @@ async function sendGa4MeasurementProtocolEvent(payload) {
     }
   } catch (error) {
     // Don't break lead submission if analytics fails
-    console.warn('Failed to send GA4 Measurement Protocol event:', error.message);
+    console.warn('strata_contact_ga4_unavailable');
   }
 }
 
@@ -627,8 +615,8 @@ module.exports = async (req, res) => {
     assertJsonRequest(req);
 
     const body = await readJsonBody(req);
-    if (body.website) {
-      json(res, 200, { ok: true });
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      json(res, 400, { ok: false, error: "Invalid JSON payload." });
       return;
     }
 
@@ -643,82 +631,72 @@ module.exports = async (req, res) => {
       projectStage: sanitizeEnum(body.projectStage, ALLOWED_PROJECT_STAGES),
       projectValueBand: sanitizeEnum(body.projectValueBand, ALLOWED_PROJECT_VALUE_BANDS),
       urgency: sanitizeEnum(body.urgency, ALLOWED_URGENCY),
-      message: sanitize(body.message, 5000),
+      message: sanitize(body.message, MAX_BODY_BYTES),
       confidentialityRequired: sanitizeBoolean(body.confidentialityRequired),
       conflictCheckAcknowledged: sanitizeBoolean(body.conflictCheckAcknowledged),
       leadSource: sanitize(body.leadSource, 255),
-      pageUrl: normalizePublicUrl(body.pageUrl) || "https://www.stratasaudi.com/contact",
-      referrer: normalizePublicUrl(body.referrer),
-      sessionId: sanitize(body.sessionId, 255),
+      pageUrl: normalizePublicUrl(body.pageUrl, true) || "https://www.stratasaudi.com/contact",
+      referrer: referrerOrigin(body.referrer),
+      sessionId: /^st_[a-z0-9]{1,12}_[a-z0-9]{1,16}$/.test(body.sessionId) ? String(body.sessionId) : "",
+      gaClientId: /^\d{1,12}\.\d{1,12}$/.test(body.gaClientId) ? String(body.gaClientId) : "",
+      gaSessionId: /^[1-9]\d{0,11}$/.test(body.gaSessionId) ? String(body.gaSessionId) : "",
       firstTouch: normalizeTouchpoint(body.firstTouch),
       latestTouch: normalizeTouchpoint(body.latestTouch),
       userAgent: sanitize(req.headers["user-agent"], 1000),
     };
 
-    payload.qualificationStatus = classifyContactIntent(payload.message);
-    payload.leadScore = payload.qualificationStatus === "suspected_solicitation" ? 0 : leadScore(payload);
+    const qa = body.email === APPROVED_BUSINESS_MAILBOX && typeof body.company === "string" &&
+      /^Strata QA \S/.test(body.company);
+    // Autofill sometimes populates hidden fields. Retain valid submissions for review.
+    payload.qualificationStatus = qa ? "internal_qa"
+      : body.website ? "suspected_solicitation" : classifyContactIntent(payload.message);
 
     const errors = validate(payload);
     if (Object.keys(errors).length > 0) {
+      if (body.website) return json(res, 200, { ok: true, trackSubmission: false });
       json(res, 422, { ok: false, errors });
       return;
     }
 
-      payload.reference = crypto.randomUUID();
-      let delivery = "smtp";
-      if (payload.qualificationStatus === "suspected_solicitation") {
-        try {
-          await quarantineSolicitation(payload);
-          delivery = "junk";
-        } catch (_error) {
-          // Preserve the enquiry if the recoverable spam folder is unavailable.
-          console.warn("strata_contact_quarantine_fallback");
-          await sendLeadEmail(payload);
-        }
-      } else {
+    payload.reference = crypto.randomUUID();
+    let delivery = "smtp";
+    if (payload.qualificationStatus === "suspected_solicitation") {
+      try {
+        await quarantineSolicitation(payload);
+        delivery = "junk";
+      } catch (_error) {
+        // Preserve the enquiry if the recoverable spam folder is unavailable.
+        console.warn("strata_contact_quarantine_fallback");
         await sendLeadEmail(payload);
       }
+    } else {
+      await sendLeadEmail(payload);
+    }
 
-      // Reconcile transport acceptance with mail review without logging sender or content.
-      console.info?.("strata_enquiry_accepted", {
-        reference: payload.reference, delivery, status: payload.qualificationStatus,
-      });
-      const auxiliaryResults = await Promise.allSettled([
-        sendGa4MeasurementProtocolEvent(payload),
-      ]);
-
-      auxiliaryResults.forEach((result, index) => {
-        if (result.status === "rejected") {
-          console.warn("strata_contact_auxiliary_delivery_warning", {
-            target: ["ga4"][index],
-            message: result.reason && result.reason.message ? result.reason.message : "Unknown error",
-          });
-        }
-      });
-
-      // Preserve legacy response cookies for existing integrations.
+    const trackSubmission = payload.qualificationStatus === "pending_review";
+    const logName = qa ? "strata_enquiry_qa"
+      : trackSubmission ? "strata_enquiry_accepted" : "strata_enquiry_quarantined";
+    console.info?.(logName, {
+      reference: payload.reference, delivery, status: payload.qualificationStatus,
+    });
+    if (trackSubmission) {
+      await sendGa4MeasurementProtocolEvent(payload);
       const cookies = [
-        buildClientCookie("strata_lead_score", payload.leadScore.toString()),
         buildClientCookie("strata_mandate_type", payload.mandateType),
         buildClientCookie("strata_counterparty_type", payload.counterpartyType),
       ];
-
       if (payload.confidentialityRequired) {
-        cookies.push(
-          buildClientCookie(
-            "strata_confidentiality_required",
-            payload.confidentialityRequired.toString(),
-          ),
-        );
+        cookies.push(buildClientCookie("strata_confidentiality_required", "true"));
       }
-
       res.setHeader("Set-Cookie", cookies);
+    }
 
-     json(res, 200, {
-       ok: true,
-       leadScore: payload.leadScore,
-       message: "Confidential enquiry received. Strata Saudi will review mandate fit and respond promptly.",
-     });
+    json(res, 200, {
+      ok: true,
+      trackSubmission,
+      ...(qa ? { qaReference: payload.reference } : {}),
+      message: "Confidential enquiry received. Strata Saudi will review mandate fit and respond promptly.",
+    });
   } catch (error) {
     if (error && error.retryAfterSeconds) {
       res.setHeader("Retry-After", String(error.retryAfterSeconds));
@@ -726,7 +704,7 @@ module.exports = async (req, res) => {
     const statusCode =
       error && Number.isInteger(error.statusCode) ? error.statusCode : 500;
     console.error("strata_contact_api_error", {
-      message: error && error.message ? error.message : "Unknown error",
+      type: error && error.name ? error.name : "Error",
       statusCode,
     });
     json(res, statusCode, {

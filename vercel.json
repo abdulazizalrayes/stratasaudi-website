@@ -188,6 +188,14 @@
       "dest": "/auth.md"
     },
     {
+      "src": "/site/(index|about|services|counterparties|why-saudi|insights|faq|ethics|contact|privacy|terms|mandate-checklist|fidic-claims-saudi-arabia|thank-you)\\.html",
+      "dest": "/api/page.js"
+    },
+    {
+      "src": "/(ar|fr|es|it|de)/(about|services|counterparties|why-saudi|insights|faq|ethics|contact|privacy|terms|mandate-checklist|fidic-claims-saudi-arabia|thank-you)\\.html",
+      "dest": "/api/page.js"
+    },
+    {
       "src": "/(ar|fr|es|it|de)",
       "dest": "/api/page.js?lang=$1&path=/"
     },

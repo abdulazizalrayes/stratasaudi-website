@@ -114,7 +114,3 @@ Preparing a draft inquiry is allowed. Submitting it is not allowed without expli
 ## Privacy and Data Handling
 
 Read-only resources do not require personal data. Agents should avoid collecting personal, confidential, privileged, or sensitive project details unless the user intends to prepare a real inquiry and approves the use of that information.
-
-## Account Ownership
-
-The canonical Google-system owner for Strata Saudi systems is `abdulaziz.alrayes@gmail.com`. Do not mix Strata accounts, analytics, Search Console, or API ownership with other company properties.

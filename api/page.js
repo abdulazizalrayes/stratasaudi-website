@@ -64,18 +64,23 @@ function hasLanguageQuery(inputPath) {
   }
 }
 
-function redirectLegacyHtml(req, res, requestedPath) {
-  const route = normalizePath(requestedPath);
-  if (route === "/" || !route.endsWith(".html")) return false;
+// Resolve only known files before the locale rewrite removes the .html suffix.
+// Derive every Location from the route table, retaining the visitor's campaign.
+function redirectLegacyHtml(req, res) {
+  const url = new URL(req.url || "/", SITE_ORIGIN);
+  const match = url.pathname.match(/^\/(?:(site|ar|fr|es|it|de)\/)?([a-z-]+\.html)$/);
+  if (!match) return false;
 
-  const canonicalPath = canonicalPathForRoute(requestedPath);
-  if (!canonicalPath) return false;
+  const [, prefix, file] = match;
+  const page = PAGE_SEO_ROUTES.find((entry) => entry.file === file);
+  if ((!page && file !== "thank-you.html") || (file === "index.html" && prefix !== "site")) return false;
 
-  const url = new URL(requestedPath, SITE_ORIGIN);
-  url.pathname = publicPathForRoute(canonicalPath, languageFromPath(requestedPath));
+  const language = languageFromPath(req.url);
+  url.pathname = publicPathForRoute(page ? page.path : "/thank-you", language);
+  if (url.searchParams.has("lang")) url.searchParams.delete("lang");
   res.statusCode = 308;
   setSecurityHeaders(res, { cacheControl: "public, max-age=0, s-maxage=86400" });
-  res.setHeader("Location", `${url.pathname}${url.search}`);
+  res.setHeader("Location", url.pathname + url.search);
   res.end();
   return true;
 }
@@ -91,7 +96,7 @@ function redirectLegacyLanguageQuery(req, res, requestedPath) {
   const languageCode = url.searchParams.get("lang");
   if (!languageCode || !["en", "ar", "fr", "es", "it", "de"].includes(languageCode)) return false;
 
-  url.searchParams.delete("lang");
+  if (url.searchParams.has("lang")) url.searchParams.delete("lang");
   const canonicalPath = canonicalPathForRoute(url.pathname);
   url.pathname = publicPathForRoute(canonicalPath, languageCode);
   res.statusCode = 308;
@@ -102,6 +107,7 @@ function redirectLegacyLanguageQuery(req, res, requestedPath) {
 }
 
 module.exports = async (req, res) => {
+  if (redirectLegacyHtml(req, res)) return;
   const rewrittenPath = req.query && req.query.path;
   const rewrittenLanguage = req.query && req.query.lang;
   const requestedPath = rewrittenPath
@@ -140,7 +146,6 @@ module.exports = async (req, res) => {
   }
 
   if (!rewrittenPath && redirectLegacyLanguageQuery(req, res, requestedPath)) return;
-  if (redirectLegacyHtml(req, res, requestedPath)) return;
 
   const html = readHtmlForPath(requestedPath);
 

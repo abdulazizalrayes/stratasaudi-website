@@ -1,15 +1,15 @@
 {
-  "captured_from": "Riyadh design and short enquiry release based on 6eb2bd0",
-  "captured_at": "2026-12-21",
+  "captured_from": "Verified unchanged non-script body against 4e6b7ed for all 84 routes",
+  "captured_at": "2026-12-23",
   "routes": {
     "/": {
-      "sha256": "0639b0eaf3e0e34ddf8c0a6f2d1f9252b4413de64aab3adf1cdedf3c9c034631"
+      "sha256": "db47d8fa9686e29dbd461da896e4b5ce87329d0cec3aa73f5e59f1e3a9666cb4"
     },
     "/about": {
       "sha256": "6f6ba64720944841571ca2c6561e29bdf49acbe7dda4b5aebd9b71551c7986cf"
     },
     "/services": {
-      "sha256": "c932b0d85b0d741c88e1d5d09a5f6cca78c51833c6c62d0bd73e883d429aa970"
+      "sha256": "76b72f17abea849f7ec210b0370ad239a4ccc03040134d33af66ff8b34587e9e"
     },
     "/counterparties": {
       "sha256": "db5157b88d363886594011100afc2dac2ad1566bb12b56572ac85915342fd99a"
@@ -18,7 +18,7 @@
       "sha256": "bedd4692e430f4cd305ae50f04bd5e360f0e2f8452c2f1d3598ebf76239e98e8"
     },
     "/insights": {
-      "sha256": "765071fea6202533992d4438c482ac827348db6d8b2bb7893f646693e16e8a9e"
+      "sha256": "1518f332a51b28055bb871ba4f9342020d8eb205e978a421660c278fd682659f"
     },
     "/faq": {
       "sha256": "fdd0209b530edb227dcd1ae3dd96f588d5d0feb79ce0067dcde671cd86425704"
@@ -27,7 +27,7 @@
       "sha256": "f8bad7602c2b9b42be44a21313f88ec39f4bf0e4ffea566174ca93808bb9c947"
     },
     "/contact": {
-      "sha256": "032de74b85ca20f2c9dcc3f00bb6ca28e2a022b2c64f142580b93e01258fb742"
+      "sha256": "9544cb1e0a6d0d681f77e628f392a45c067968331c78f5ba067662013de23f9a"
     },
     "/privacy": {
       "sha256": "b1c29c8fc9fe873bed159879d71ce5da195466b11ebcfa25d93f603e284e1412"
@@ -39,7 +39,7 @@
       "sha256": "1e092ffff3afc9cc3514c8accd2b94c37632a49a3b2352f152ad5e35193ea256"
     },
     "/fidic-claims-saudi-arabia": {
-      "sha256": "2dc845abcefc34a99cd2a775dc6e621e00f9674d639e64f1af6f7a0ead6e37e2"
+      "sha256": "7ddffcb4c7979bbf32dcbec4228303bc2eec6c7acd1b30f9c6824ff691f81228"
     }
   }
 }

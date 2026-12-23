@@ -866,9 +866,6 @@
           "name",
           "email",
           "company",
-          "country",
-          "counterpartyType",
-          "mandateType",
           "message",
           "conflictCheckAcknowledged"
         ],

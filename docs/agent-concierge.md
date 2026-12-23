@@ -6,7 +6,7 @@
 - Repository: `abdulazizalrayes/stratasaudi-website`
 - Canonical domain: `https://www.stratasaudi.com`
 - Hosting: Vercel
-- Google-system owner: `abdulaziz.alrayes@gmail.com`
+- Verify the Strata Google owner against the private operating instructions.
 - Paperclip: Strata company at `https://ai.eijarat.com`
 - Content policy: `ai-train=no, search=yes, ai-input=yes`
 

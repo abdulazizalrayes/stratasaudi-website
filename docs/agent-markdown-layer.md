@@ -6,7 +6,7 @@
 - Canonical website: https://www.stratasaudi.com.
 - Vercel project: `stratasaudi-website`.
 - Public contact: advisory@stratasaudi.com, +966 50 006 7865, and the approved source-identifying WhatsApp link published in `data/company.json`.
-- Google-system owner: abdulaziz.alrayes@gmail.com.
+- Verify the Strata Google owner against the private operating instructions.
 - Do not use Vercel preview URLs as public website URLs.
 - Do not mix this repository, deployment, analytics, Paperclip workspace, or discovery files with another company.
 

@@ -1,5 +1,5 @@
 {
-  "schema_version": "2026-08-22",
+  "schema_version": "2026-12-23",
   "canonical_url": "https://www.stratasaudi.com",
   "name": "Strata Risk Advisory",
   "alternate_names": [
@@ -62,11 +62,5 @@
       "music, media, or other companies named Strata",
       "law firms or claims-law practices"
     ]
-  },
-  "account_ownership": {
-    "google_system_owner": "abdulaziz.alrayes@gmail.com",
-    "business_mailbox": "advisory@stratasaudi.com",
-    "business_mobile": "+966500067865",
-    "website_domain": "https://www.stratasaudi.com"
   }
 }

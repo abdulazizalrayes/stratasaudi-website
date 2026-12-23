@@ -99,27 +99,32 @@ function validateJsonAndMetadata() {
       assert(markdown.includes(`canonical: "${publicUrlForRoute(page.path, language.code)}"`), `${label}: canonical metadata missing`);
       assert(!markdown.match(/^canonical: .*\.html/m), `${label}: .html canonical regression`);
       assert(markdown.includes(`language: "${language.code}"`), `${label}: language metadata missing`);
-    assert(markdown.includes(`content_signal: "${CONTENT_SIGNAL}"`), `${page.path}: Content-Signal metadata missing`);
-    assert(markdown.includes("generated_from_sitemap: true"), `${page.path}: sitemap provenance missing`);
-    assert(markdown.includes("approval_required_before_contact: true"), `${page.path}: approval metadata missing`);
-    assert(markdown.includes("not_a_law_firm: true"), `${page.path}: legal-boundary metadata missing`);
-    assert(markdown.includes("## Agent Summary"), `${page.path}: agent summary missing`);
-    assert(markdown.includes("## Agent Use Contract"), `${page.path}: agent use contract missing`);
-    assert(markdown.includes("## Structured Resources For Agents"), `${page.path}: structured resource links missing`);
-    assert(markdown.includes("## Source Provenance"), `${page.path}: source provenance missing`);
-    assert(markdown.includes("must not submit forms"), `${page.path}: no-submission rule missing`);
-    assert(markdown.includes("https://www.stratasaudi.com/data/agent-routing.json"), `${page.path}: agent routing resource missing`);
-    assert(markdown.includes("## Public JSON-LD Structured Data"), `${page.path}: public JSON-LD block missing`);
-    assert(!markdown.includes("First Name"), `${page.path}: form field leaked into Markdown`);
-    assert(!markdown.includes("Last Name"), `${page.path}: form field leaked into Markdown`);
-    assert(!markdown.includes("+966XXXXXXXXX"), `${page.path}: phone placeholder leaked into Markdown`);
-    assert(!markdown.includes("Email advisory@stratasaudi.com"), `${page.path}: contact bar leaked into Markdown`);
-    assert(markdown.includes("+966500067865"), `${page.path}: approved telephone missing from public JSON-LD`);
-    assert(
-      markdown.includes("Strata%20Saudi%20website%20regarding%20an%20enquiry."),
-      `${page.path}: approved source-identifying WhatsApp message missing`,
-    );
-    assert(!markdown.includes("Home /"), `${page.path}: breadcrumb chrome leaked into Markdown`);
+      assert(markdown.includes(`content_signal: "${CONTENT_SIGNAL}"`), `${page.path}: Content-Signal metadata missing`);
+      assert(markdown.includes("generated_from_sitemap: true"), `${page.path}: sitemap provenance missing`);
+      assert(markdown.includes("approval_required_before_contact: true"), `${page.path}: approval metadata missing`);
+      assert(markdown.includes("not_a_law_firm: true"), `${page.path}: legal-boundary metadata missing`);
+      const html = parse(readHtmlForPath(publicPathForRoute(page.path, language.code)));
+      const heading = html.querySelector("h1").text.trim().replace(/\s+/g, " ");
+      const headings = markdown.split("\n").filter((line) => line.startsWith("# "));
+      assert.deepStrictEqual(headings, [`# ${heading}`], `${label}: missing or duplicate localized H1`);
+      assert(markdown.indexOf(headings[0]) < markdown.indexOf("## Agent Use Contract"), `${label}: page copy must come first`);
+      assert(markdown.includes(`html_source: "${publicUrlForRoute(page.path, language.code)}"`), `${label}: source provenance missing`);
+      assert(markdown.includes(`markdown_companion: "${SITE_ORIGIN}${markdownPublicPathForRoute(page.path, language.code)}"`), `${label}: wrong sidecar`);
+      assert(markdown.includes("/.well-known/ai-catalog.json"), `${label}: missing catalog`);
+      assert(markdown.includes("/data/project-inquiry-schema.json"), `${label}: missing enquiry fields`);
+      assert(markdown.includes("must not submit forms"), `${page.path}: no-submission rule missing`);
+      assert(markdown.includes("https://www.stratasaudi.com/data/agent-routing.json"), `${page.path}: agent routing resource missing`);
+      assert(!/Public JSON-LD|"@context"|NEOM|Clause 20/i.test(markdown), `${label}: embedded schema or unsupported claim`);
+      assert(!markdown.includes("First Name"), `${page.path}: form field leaked into Markdown`);
+      assert(!markdown.includes("Last Name"), `${page.path}: form field leaked into Markdown`);
+      assert(!markdown.includes("+966XXXXXXXXX"), `${page.path}: phone placeholder leaked into Markdown`);
+      assert(!markdown.includes("Email advisory@stratasaudi.com"), `${page.path}: contact bar leaked into Markdown`);
+      assert(markdown.includes("+966500067865"), `${page.path}: approved telephone missing`);
+      assert(
+        markdown.includes("Strata%20Saudi%20website%20regarding%20an%20enquiry."),
+        `${page.path}: approved source-identifying WhatsApp message missing`,
+      );
+      assert(!markdown.includes("Home /"), `${page.path}: breadcrumb chrome leaked into Markdown`);
     }
   }
 }
@@ -282,7 +287,7 @@ async function validateWorkerBehavior() {
 
   const contactHtml = await callPage("/contact", "text/html");
   assert(contactHtml.body.includes('<form id="contactForm" method="post" action="/api/contact">'), "contact form changed");
-  assert(contactHtml.body.includes('<script src="/assets/strata-analytics.js" defer></script>'), "analytics loader changed");
+  assert(contactHtml.body.includes('<script src="/assets/strata-analytics.js?v=20261223" defer></script>'), "analytics loader changed");
   assert(contactHtml.body.includes('<script src="/assets/site.js" defer></script>'), "site behavior loader changed");
 }
 
