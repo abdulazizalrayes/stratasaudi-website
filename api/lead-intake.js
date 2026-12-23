@@ -318,11 +318,11 @@ function mimeBody(value) {
   return (Buffer.from(normalized, "utf8").toString("base64").match(/.{1,76}/g) || []).join("\r\n");
 }
 
-function buildRawEmail({ from, to, replyTo, subject, text, html }) {
+function buildRawEmail({ from, to, replyTo, subject, text, html, messageId = crypto.randomUUID() }) {
   const boundary = `strata-${Date.now()}-${crypto.randomBytes(16).toString("hex")}`;
   return [
     `Date: ${new Date().toUTCString()}`,
-    `Message-ID: <${crypto.randomUUID()}@stratasaudi.com>`,
+    `Message-ID: <${messageId}@stratasaudi.com>`,
     `From: "Strata Saudi Website" <${smtpAddress(from)}>`,
     `To: <${smtpAddress(to)}>`,
     `Reply-To: <${smtpAddress(replyTo)}>`,
@@ -419,7 +419,7 @@ function connectSmtp({ host, port, secure }) {
   });
 }
 
-async function sendSmtpMail({ host, port, secure, user, pass, from, to, replyTo, subject, text, html }) {
+async function sendSmtpMail({ host, port, secure, user, pass, from, to, replyTo, subject, text, html, messageId }) {
   let socket = await connectSmtp({ host, port, secure });
   let readLine = createLineReader(socket);
 
@@ -450,12 +450,26 @@ async function sendSmtpMail({ host, port, secure, user, pass, from, to, replyTo,
     await expectSmtp(readLine, [250, 251], "RCPT TO");
     writeSmtp(socket, "DATA");
     await expectSmtp(readLine, [354], "DATA");
-    socket.write(`${buildRawEmail({ from, to, replyTo, subject, text, html })}.\r\n`);
+    socket.write(`${buildRawEmail({ from, to, replyTo, subject, text, html, messageId })}.\r\n`);
     await expectSmtp(readLine, [250], "message body");
     writeSmtp(socket, "QUIT");
   } finally {
     socket.end();
   }
+}
+
+function enquiryEnvelope(payload) {
+  return {
+    from: APPROVED_BUSINESS_MAILBOX,
+    to: APPROVED_BUSINESS_MAILBOX,
+    replyTo: payload.email,
+    // Only the server creates references. Keep one ID across both delivery paths.
+    messageId: payload.reference,
+    subject: payload.qualificationStatus === "internal_qa"
+      ? "[Strata QA] " + payload.reference
+      : "New Strata Saudi enquiry from " + payload.company,
+    ...buildMessage(payload),
+  };
 }
 
 async function sendLeadEmail(payload) {
@@ -489,8 +503,8 @@ async function sendLeadEmail(payload) {
     throw new Error("SMTP credentials are not configured.");
   }
 
-  const { text, html } = buildMessage(payload);
   await sendSmtpMail({
+    ...enquiryEnvelope(payload),
     host,
     port,
     secure,
@@ -498,39 +512,68 @@ async function sendLeadEmail(payload) {
     pass,
     from: fromAddress,
     to: destination,
-    replyTo: payload.email,
-    subject: payload.qualificationStatus === "internal_qa"
-      ? "[Strata QA] " + payload.reference
-      : "New Strata Saudi enquiry from " + payload.company,
-    text,
-    html,
   });
 }
 
-async function quarantineSolicitation(payload) {
+async function withMailbox(action) {
   const { ImapFlow } = require("imapflow");
   const config = mailboxConfig();
+  if (config.imap.auth.user !== APPROVED_BUSINESS_MAILBOX || !config.imap.secure || !config.imap.auth.pass) {
+    throw new Error("Strata mailbox connection unavailable.");
+  }
   const client = new ImapFlow({
-    ...config.imap, logger: false,
-    connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000,
+    ...config.imap, logger: false, disableAutoIdle: true,
+    connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 7000,
   });
+  // Connection errors also reject active commands. Do not log mail or credentials.
+  client.on("error", () => client.close());
   try {
     await client.connect();
+    return await action(client);
+  } finally {
+    // A failed logout must never trigger a second delivery.
+    await client.logout().catch(() => {});
+  }
+}
+
+async function quarantineSolicitation(payload) {
+  return withMailbox(async (client) => {
     const folders = await client.list();
     const junk = folders.find((folder) => folder.specialUse === "\\Junk");
     if (!junk) throw new Error("Spam folder unavailable");
-    const message = buildMessage(payload);
     const result = await client.append(junk.path, buildRawEmail({
-      from: APPROVED_BUSINESS_MAILBOX,
-      to: APPROVED_BUSINESS_MAILBOX,
-      replyTo: payload.email,
+      ...enquiryEnvelope(payload),
       subject: `[Review: unsolicited offer] Strata enquiry from ${payload.company}`,
-      ...message,
     }), ["$Junk"]);
     if (!result) throw new Error("Spam retention failed");
-  } finally {
-    await client.logout().catch(() => {});
+  });
+}
+
+async function storeEnquiry(payload) {
+  const raw = buildRawEmail(enquiryEnvelope(payload));
+  let attempted = false;
+  try {
+    const saved = await withMailbox(async (client) => {
+      attempted = true;
+      return client.append("INBOX", raw, []);
+    });
+    if (saved) return;
+  } catch (error) {
+    // A disconnect after APPEND can lose the acknowledgement. Check only this
+    // submission's Message-ID before falling back to a second transport.
+    if (attempted && !["NO", "BAD"].includes(error.responseStatus)) {
+      const found = await withMailbox(async (client) => {
+        await client.mailboxOpen("INBOX", { readOnly: true });
+        const ids = await client.search({
+          header: { "Message-ID": `<${payload.reference}@stratasaudi.com>` },
+        }, { uid: true });
+        return ids && ids.length > 0;
+      });
+      if (found) return;
+    }
+    throw error;
   }
+  throw new Error("Inbox retention failed");
 }
 
 async function sendGa4MeasurementProtocolEvent(payload) {
@@ -673,7 +716,13 @@ module.exports = async (req, res) => {
         await sendLeadEmail(payload);
       }
     } else {
-      await sendLeadEmail(payload);
+      try {
+        await storeEnquiry(payload);
+        delivery = "inbox";
+      } catch (_error) {
+        console.warn("strata_contact_inbox_fallback");
+        await sendLeadEmail(payload);
+      }
     }
 
     const trackSubmission = payload.qualificationStatus === "pending_review";

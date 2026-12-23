@@ -29,9 +29,9 @@ const enquiries = [
 offers.forEach((text) => assert.equal(classifyContactIntent(text), "suspected_solicitation"));
 enquiries.forEach((text) => assert.equal(classifyContactIntent(text), "pending_review"));
 
-async function run(message, failQuarantine = false, failMail = false, brief = false, overrides = {}, failGA = false) {
+async function run(message, failQuarantine = false, failMail = false, brief = false, overrides = {}, failGA = false, failInbox = false) {
   const file = path.resolve(__dirname, "../api/lead-intake.js");
-  const calls = { mail: 0, quarantine: 0, events: [], logs: [] };
+  const calls = { inbox: 0, smtp: 0, mail: 0, quarantine: 0, events: [], logs: [] };
   const context = vm.createContext({
     require: createRequire(file), module: { exports: {} }, Buffer, URL, Date,
     console: { info(name, record) { calls.logs.push({name, ...record}); }, warn() {}, error() {} },
@@ -42,11 +42,16 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
       calls.events.push(JSON.parse(options.body));
       return { ok: true };
     },
-    setTimeout, clearTimeout, calls, failQuarantine, failMail,
+    setTimeout, clearTimeout, calls, failQuarantine, failMail, failInbox,
   });
   vm.runInContext(fs.readFileSync(file, "utf8"), context);
   vm.runInContext(`
-    sendLeadEmail = async payload => { calls.mail++; calls.submission = payload; calls.body = buildMessage(payload).text; if (failMail) throw new Error("synthetic SMTP failure"); };
+    storeEnquiry = async payload => {
+      calls.inbox++;
+      if (failInbox || failMail) throw new Error("synthetic IMAP failure");
+      calls.mail++; calls.submission = payload; calls.body = buildMessage(payload).text;
+    };
+    sendLeadEmail = async payload => { calls.smtp++; calls.mail++; calls.submission = payload; calls.body = buildMessage(payload).text; if (failMail) throw new Error("synthetic SMTP failure"); };
     quarantineSolicitation = async () => { calls.quarantine++; if (failQuarantine) throw new Error("synthetic IMAP failure"); };
   `, context);
   const payload = {
@@ -67,18 +72,36 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
 (async () => {
   const file = path.resolve(__dirname, "../api/lead-intake.js");
   let appended = null;
-  let loggedOut = false;
+  let loggedOut = false, mode = "normal", lookup = "", appendCount = 0;
+  const auth = { user: "advisory@stratasaudi.com", pass: "synthetic" };
   const quarantineContext = vm.createContext({
     require(name) {
       if (name === "imapflow") return { ImapFlow: class {
-        async connect() {}
+        on() {}
+        async connect() { if (mode === "offline") throw Error("offline"); }
+        async mailboxOpen(path, opts) {
+          assert.equal(path, "INBOX");
+          assert.equal(opts.readOnly, true);
+        }
+        async search(criteria, options) {
+          assert(options.uid);
+          lookup = criteria.header["Message-ID"];
+          if (mode === "lookupFailed") throw Error("lookup failed");
+          return mode === "lostAck" ? [9] : [];
+        }
         async list() { return [{ path: "Junk", specialUse: "\\Junk" }]; }
-        async append(folder, message, flags) { appended = { folder, message, flags }; return { uid: 1 }; }
-        async logout() { loggedOut = true; }
+        async append(folder, message, flags) {
+          appendCount++;
+          appended = { folder, message, flags };
+          if (["lostAck", "notSaved", "lookupFailed"].includes(mode)) throw Error("disconnected");
+          if (mode === "refused") return false;
+          return { uid: 1 };
+        }
+        async logout() { loggedOut = true; if (mode === "logout") throw Error("closed"); }
       } };
       if (name === "../lib/private-email-client") return {
         APPROVED_BUSINESS_MAILBOX: "advisory@stratasaudi.com",
-        mailboxConfig: () => ({ imap: {} }),
+        mailboxConfig: () => ({ imap: {secure: true, auth} }),
       };
       return createRequire(file)(name);
     }, module: { exports: {} }, Buffer, URL, Date, console, process: { env: {} },
@@ -112,9 +135,33 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
     qualificationStatus: "internal_qa", reference: "offline-001", message: "offline",
     email: "advisory@stratasaudi.com", company: "Strata QA offline-001",
   });
+  assert.equal(envelope.messageId, "offline-001");
   assert.equal(envelope.subject, "[Strata QA] offline-001");
   assert.equal(envelope.to, "advisory@stratasaudi.com");
   assert.equal(envelope.from, envelope.to);
+  const buyer = { qualificationStatus: "pending_review", company: "Synthetic",
+    email: "buyer@example.com", message: long, reference: "offline-002" };
+  await quarantineContext.storeEnquiry(buyer);
+  assert.equal(appended.folder, "INBOX");
+  assert.equal(appended.flags.length, 0);
+  assert(appended.message.includes("Reply-To: <buyer@example.com>"));
+  assert(appended.message.includes("To: <advisory@stratasaudi.com>"));
+  assert(appended.message.includes("Message-ID: <offline-002@stratasaudi.com>"));
+  assert(alternatives(appended.message)[0].includes(expected));
+  mode = "logout";
+  await quarantineContext.storeEnquiry(buyer);
+  mode = "lostAck";
+  const count = appendCount;
+  await quarantineContext.storeEnquiry(buyer);
+  assert.equal(lookup, "<offline-002@stratasaudi.com>");
+  assert.equal(appendCount, count + 1);
+  for (mode of ["notSaved", "refused", "offline", "lookupFailed"]) {
+    await assert.rejects(quarantineContext.storeEnquiry(buyer));
+  }
+  mode = "normal";
+  auth.user = "wrong@example.com";
+  await assert.rejects(quarantineContext.storeEnquiry(buyer), /connection unavailable/);
+  auth.user = "advisory@stratasaudi.com";
   const socket = new (require("node:events").EventEmitter)();
   const readLine = quarantineContext.createLineReader(socket);
   const pending = readLine();
@@ -124,6 +171,16 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
   const brief = await run(enquiries[2], false, false, true);
   assert.equal(brief.res.statusCode, 200);
   assert.equal(brief.calls.mail, 1);
+  assert.equal(brief.calls.inbox, 1);
+  assert.equal(brief.calls.smtp, 0);
+  assert.equal(brief.calls.logs[0].delivery, "inbox");
+  const backup = await run(enquiries[0], false, false, true, {}, false, true);
+  assert.equal(backup.calls.inbox, 1);
+  assert.equal(backup.calls.smtp, 1);
+  assert.equal(backup.calls.logs[0].delivery, "smtp");
+  assert.equal(backup.calls.events.length, 1);
+  assert.equal(backup.res.statusCode, 200);
+  assert(backup.calls.body.includes(backup.calls.logs[0].reference));
   assert.equal(brief.calls.events[0].events[0].params.qualification_status, "pending_review");
   assert.equal(brief.res.body.trackSubmission, true);
   assert.equal(brief.calls.logs[0].name, "strata_enquiry_accepted");
@@ -133,6 +190,8 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
   const qaFields = {email: "advisory@stratasaudi.com", company: "Strata QA offline-001"};
   const qa = await run(enquiries[0], false, false, true, qaFields);
   assert.equal(qa.calls.mail, 1);
+  assert.equal(qa.calls.logs[0].delivery, "inbox");
+  assert.equal(qa.calls.smtp, 0);
   assert.equal(qa.calls.logs[0].name, "strata_enquiry_qa");
   assert.equal(qa.calls.logs[0].status, "internal_qa");
   assert.equal(qa.res.body.qaReference, qa.calls.logs[0].reference);
@@ -191,6 +250,7 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
   assert.equal(spam.res.statusCode, 200);
   assert.equal(spam.calls.quarantine, 1);
   assert.equal(spam.calls.mail, 0);
+  assert.equal(spam.calls.inbox, 0);
   assert.equal(spam.calls.events.length, 0);
   assert.equal(spam.res.body.trackSubmission, false);
   assert.equal(spam.calls.logs[0].name, "strata_enquiry_quarantined");
@@ -213,5 +273,5 @@ async function run(message, failQuarantine = false, failMail = false, brief = fa
     assert.equal(event.params.qualification_status, "pending_review");
     assert(!JSON.stringify(event).includes(message));
   }
-  console.log("Contact triage PASS: obvious offers, six-language/ambiguous client preservation, recoverable quarantine, mail fallback, failure and analytics privacy. No network or mail sent.");
+  console.log("Contact triage PASS: obvious offers, six-language/ambiguous client preservation, direct Inbox, lost acknowledgements, recoverable quarantine, SMTP fallback, failure and analytics privacy. No network or mail sent.");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
