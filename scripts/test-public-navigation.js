@@ -35,11 +35,26 @@ assert(!/content:\s*["']&(?:rarr|larr);/.test(servicesSource), "CSS must use Uni
 assert(servicesSource.includes('content: "\\2192"') && servicesSource.includes('content: "\\2190"'), "directional service markers required");
 assert(servicesSource.includes("padding-inline-start: 1.5rem") && servicesSource.includes("inset-inline-start: 0"), "service markers must respect RTL");
 
+const titles = new Set();
 for (const { code } of SUPPORTED_LANGUAGES) {
   const pages = new Map();
   for (const { path: route } of PAGE_SEO_ROUTES) {
     const urlPath = publicPathForRoute(route, code);
     const document = parse(readHtmlForPath(urlPath));
+    const title = document.querySelector("title").text.trim();
+    assert(title && !titles.has(title), urlPath + ": missing or duplicate page title");
+    titles.add(title);
+    if (urlPath === "/it/privacy") assert.equal(title, "Informativa sulla privacy | Strata Saudi");
+    if (!core.includes(route)) {
+      const nav = document.querySelectorAll('[data-site-shell="nav"] nav');
+      assert.equal(nav.length, 1, urlPath + ": missing or duplicated server navigation");
+      for (const target of ["/", "/services", "/counterparties", "/why-saudi", "/insights", "/contact"]) {
+        const local = publicPathForRoute(target, code);
+        const anchor = nav[0].querySelector(`a[href="${local}"]`);
+        assert(anchor?.text.trim(), urlPath + ": missing localized navigation link to " + local);
+        assert.equal(anchor.getAttribute("aria-current"), target === route ? "page" : undefined);
+      }
+    }
     const links = document.querySelectorAll("a[href]").flatMap((anchor) => {
       const url = new URL(anchor.getAttribute("href"), SITE_ORIGIN + urlPath);
       return url.origin === SITE_ORIGIN ? [url.pathname] : [];
@@ -60,20 +75,21 @@ for (const { code } of SUPPORTED_LANGUAGES) {
       if (route === "/about") assert.equal(document.querySelectorAll("article.metric").length, 3);
     }
   }
-  const start = publicPathForRoute("/", code);
-  const reachable = new Set([start]);
-  const queue = [start];
-  while (queue.length) {
-    for (const target of pages.get(queue.shift()) || []) {
-      if (pages.has(target) && !reachable.has(target)) {
-        reachable.add(target);
-        queue.push(target);
+  for (const start of pages.keys()) {
+    const reachable = new Set([start]);
+    const queue = [start];
+    while (queue.length) {
+      for (const target of pages.get(queue.shift()) || []) {
+        if (pages.has(target) && !reachable.has(target)) {
+          reachable.add(target);
+          queue.push(target);
+        }
       }
     }
+    assert.equal(reachable.size, pages.size, start + ": other pages must be reachable without JavaScript");
   }
-  assert.equal(reachable.size, pages.size, `${code}: every sitemap page must be reachable without JavaScript`);
 }
 
 const source = fs.readFileSync(path.join(__dirname, "../assets/i18n-dictionary.js"), "utf8");
 assert(!/Paperclip|OpenCode|Codex|Claude Code|premium adapters|browser governance|agent controls/.test(source), "retired internal translations remain public");
-console.log("Public navigation: all 78 pages reachable from their language homepage; localized links and client-facing copy PASS");
+console.log("Public navigation: all 78 pages reach their entire language section without scripts; localized links and client-facing copy PASS");

@@ -1,45 +1,45 @@
 {
-  "captured_from": "Verified unchanged non-script body against 4e6b7ed for all 84 routes",
-  "captured_at": "2026-12-23",
+  "captured_from": "Verified unchanged page text, links outside the shared navigation and forms against 72ac058 across all 84 routes",
+  "captured_at": "2026-12-24",
   "routes": {
     "/": {
-      "sha256": "db47d8fa9686e29dbd461da896e4b5ce87329d0cec3aa73f5e59f1e3a9666cb4"
+      "sha256": "cc9c71af703b1f38aad40b0e3c961d174b8470e4538e1e4230ef3c4e18584714"
     },
     "/about": {
-      "sha256": "6f6ba64720944841571ca2c6561e29bdf49acbe7dda4b5aebd9b71551c7986cf"
+      "sha256": "928a1dd8fcbfc9e2bc0c45cd1ec59bb9fca023a55e7280b19164fa092888790e"
     },
     "/services": {
-      "sha256": "76b72f17abea849f7ec210b0370ad239a4ccc03040134d33af66ff8b34587e9e"
+      "sha256": "12b3d7ca5bccb29a5161c91d76188fd6d7dcd0a1caa7f69e1420baa2c0792233"
     },
     "/counterparties": {
-      "sha256": "db5157b88d363886594011100afc2dac2ad1566bb12b56572ac85915342fd99a"
+      "sha256": "29bbb0dd42644aaa6dc0f1b022e137b8071acc73a78500bcb659fa928e369e03"
     },
     "/why-saudi": {
-      "sha256": "bedd4692e430f4cd305ae50f04bd5e360f0e2f8452c2f1d3598ebf76239e98e8"
+      "sha256": "80a5871698e3d23b92a3b60785c161e719023d861c9c45b0404586b84db16d6c"
     },
     "/insights": {
-      "sha256": "1518f332a51b28055bb871ba4f9342020d8eb205e978a421660c278fd682659f"
+      "sha256": "c04b93ec76c8733a868fd8646f3a33e1fc579c0ebf32e30b7bda9994f4627917"
     },
     "/faq": {
-      "sha256": "fdd0209b530edb227dcd1ae3dd96f588d5d0feb79ce0067dcde671cd86425704"
+      "sha256": "af6d430c4d5007371f55fd6183af2e2714523931604e2ce75a490bffe924c277"
     },
     "/ethics": {
-      "sha256": "f8bad7602c2b9b42be44a21313f88ec39f4bf0e4ffea566174ca93808bb9c947"
+      "sha256": "56550b6db84eaab144e0044fc0060c7158d8085e1a7772a3468366f1bd58bfb4"
     },
     "/contact": {
-      "sha256": "9544cb1e0a6d0d681f77e628f392a45c067968331c78f5ba067662013de23f9a"
+      "sha256": "c6c03a602d7867283397e7cac356cc503fa24f28045b69083d8e740107747876"
     },
     "/privacy": {
-      "sha256": "b1c29c8fc9fe873bed159879d71ce5da195466b11ebcfa25d93f603e284e1412"
+      "sha256": "78d938c1bb389b9f403f4383f791fc9c9b826df364ddffa60a5a9e34e156afe6"
     },
     "/terms": {
-      "sha256": "cf57ee04bf4f8f41f759afd766e419fca2d7712365c1b463f99da632426d80a5"
+      "sha256": "01d626a2d105bdae408086eaef6faccffa65ca8f58d7eb777a9ce55725f5b760"
     },
     "/mandate-checklist": {
-      "sha256": "1e092ffff3afc9cc3514c8accd2b94c37632a49a3b2352f152ad5e35193ea256"
+      "sha256": "1df4ebe1c1bdc70f17d13a6f11d0f23cc132713236f9cd2d46d3d3a6e0384445"
     },
     "/fidic-claims-saudi-arabia": {
-      "sha256": "7ddffcb4c7979bbf32dcbec4228303bc2eec6c7acd1b30f9c6824ff691f81228"
+      "sha256": "f7ec3ddaaeedc1d81bfd2ff5a65a6827e9f1c19e91ffe445585a92105e52a976"
     }
   }
 }

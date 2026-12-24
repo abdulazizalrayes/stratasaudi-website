@@ -27,7 +27,7 @@
             --mid: #444444;
             --subtle: #777777;
             --light-border: #d0d0d0;
-            --light-bg: #f7f7f7;
+            --light-bg: #ffffff;
             --white: #ffffff;
             --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
             --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -115,19 +115,20 @@
             left: 0;
             right: 0;
             height: 2px;
-            background-color: var(--black);
+            border-top: 2px solid var(--black);
         }
 
         .nav-contact-btn {
-            background-color: var(--black) !important;
-            color: var(--white) !important;
+            border: 1px solid var(--black);
+            color: var(--black) !important;
             padding: 0.6rem 1.2rem;
             border-radius: 4px;
             font-size: 0.9rem;
         }
 
         .nav-contact-btn:hover {
-            background-color: var(--dark) !important;
+            text-decoration: underline;
+            text-underline-offset: 0.25em;
         }
 
         .hamburger {
@@ -140,14 +141,14 @@
         .hamburger span {
             width: 25px;
             height: 2px;
-            background-color: var(--black);
+            border-top: 2px solid var(--black);
             transition: all 0.3s ease;
         }
 
         /* Contact Bar */
         .contact-bar {
-            background-color: var(--black);
-            color: var(--white);
+            background-color: var(--white);
+            color: var(--black);
             padding: 1rem 2rem;
             display: flex;
             justify-content: center;
@@ -157,7 +158,7 @@
         }
 
         .contact-bar a {
-            color: var(--white);
+            color: var(--black);
             text-decoration: none;
             transition: opacity 0.3s ease;
         }
@@ -187,8 +188,8 @@
 
         /* Hero Section */
         .hero {
-            background: linear-gradient(135deg, var(--dark) 0%, var(--black) 100%);
-            color: var(--white);
+            background: var(--white);
+            color: var(--black);
             padding: 5rem 2rem;
         }
 
@@ -211,7 +212,7 @@
             gap: 2rem;
             flex-wrap: wrap;
             font-size: 0.95rem;
-            color: rgba(255, 255, 255, 0.85);
+            color: var(--mid);
             margin-top: 1.5rem;
         }
 
@@ -258,7 +259,8 @@
         }
 
         .article-content ul, .article-content ol {
-            margin: 1.5rem 0 1.5rem 2rem;
+            margin-block: 1.5rem;
+            margin-inline-start: 2rem;
             color: var(--mid);
         }
 
@@ -317,8 +319,9 @@
 
         .cta-button {
             display: inline-block;
-            background-color: var(--black);
-            color: var(--white);
+            border: 1px solid var(--black);
+            background-color: var(--white);
+            color: var(--black);
             padding: 0.9rem 2rem;
             border-radius: 4px;
             text-decoration: none;
@@ -327,7 +330,8 @@
         }
 
         .cta-button:hover {
-            background-color: var(--dark);
+            text-decoration: underline;
+            text-underline-offset: 0.25em;
         }
 
         /* Footer */
@@ -409,12 +413,17 @@
     <script src="/assets/i18n-dictionary.js" defer></script>
   <script src="/assets/i18n.js" defer></script>
     <link rel="stylesheet" href="/assets/footer-resources.css">
+    <link rel="stylesheet" href="/assets/standalone-menu.css">
+    <script src="/assets/standalone-menu.js" defer></script>
 </head>
-<body>
+<body data-standalone="guide">
     <!-- Navigation -->
-    <nav id="navbar">
+    <nav id="navbar" aria-label="Main navigation">
         <div class="nav-inner">
             <a href="/" class="logo">Strata<span>Risk Advisory</span></a>
+            <button type="button" class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+                <span></span><span></span><span></span>
+            </button>
             <div class="nav-links" id="navLinks">
                 <a href="/#about">About</a>
                 <a href="/services.html">Services</a>
@@ -422,9 +431,6 @@
                 <a href="/#founder">Founder</a>
                 <a href="/insights.html" class="active">Insights</a>
                 <a href="/contact" data-cta="enquire" class="nav-contact-btn">Enquire</a>
-            </div>
-            <div class="hamburger" id="hamburger" role="button" tabindex="0" onclick="document.getElementById('navLinks').classList.toggle('open')">
-                <span></span><span></span><span></span>
             </div>
         </div>
     </nav>
@@ -479,34 +485,6 @@
         <p class="footer-geo">Based in the Kingdom of Saudi Arabia &middot; Advising Internationally</p>
     </footer>
 
-    <script>
-        // Mobile menu close on link click
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', function() {
-                document.getElementById('navLinks').classList.remove('open');
-            });
-        });
-
-        // Intersection Observer for fade-in animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver(function(entries) {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('section').forEach(section => {
-            section.style.opacity = '0';
-            observer.observe(section);
-        });
-    </script>
     <script src="/api/client-config.js" defer></script>
     <script src="/assets/strata-analytics.js?v=20261223" defer></script>
 </body>

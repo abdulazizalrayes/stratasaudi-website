@@ -288,7 +288,7 @@ async function validateWorkerBehavior() {
   const contactHtml = await callPage("/contact", "text/html");
   assert(contactHtml.body.includes('<form id="contactForm" method="post" action="/api/contact">'), "contact form changed");
   assert(contactHtml.body.includes('<script src="/assets/strata-analytics.js?v=20261223" defer></script>'), "analytics loader changed");
-  assert(contactHtml.body.includes('<script src="/assets/site.js" defer></script>'), "site behavior loader changed");
+  assert(contactHtml.body.includes('<script src="/assets/site.js?v=20261224-4" defer></script>'), "site behavior loader changed");
 }
 
 function validateHtmlHashBaseline() {

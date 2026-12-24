@@ -10,11 +10,12 @@
   letter-spacing: 0;
 }
 .footer-resources a {
-  color: #d6d6d6;
+  color: #444;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 .footer-resources a:hover,
 .footer-resources a:focus-visible {
-  color: #fff;
+  color: #111;
+  text-decoration-thickness: 2px;
 }

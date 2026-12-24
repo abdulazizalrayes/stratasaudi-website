@@ -147,8 +147,8 @@
       translateTextNodes(next);
       translateAttributes(next);
     } else if (next !== "en") {
-      // site.js inserts the shared shell after the server has translated the page.
-      document.querySelectorAll("[data-site-shell]").forEach(function (shell) {
+      // The header is already localized. Only the runtime footer needs translation.
+      document.querySelectorAll('[data-site-shell="footer"]').forEach(function (shell) {
         translateTextNodes(next, shell);
         translateAttributes(next, shell);
         shell.querySelectorAll('a[href^="/"]').forEach(function (link) {
@@ -232,11 +232,12 @@
     var style = document.createElement("style");
     style.id = "strata-i18n-styles";
     style.textContent =
-      ".language-switcher{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid rgba(22,18,15,.12);border-radius:999px;background:rgba(255,255,255,.72);white-space:nowrap;direction:ltr}" +
+      ".language-switcher{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid rgba(22,18,15,.12);border-radius:999px;background:#fff;white-space:nowrap;direction:ltr}" +
       ".language-switcher__icon{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;color:currentColor;opacity:.72}" +
       ".language-switcher__icon svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}" +
       ".language-switcher__option{border:0;background:transparent;color:inherit;border-radius:999px;min-width:32px;height:28px;padding:0 8px;font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer}" +
-      ".language-switcher__option.is-active{background:#16120f;color:#fff}" +
+      ".language-switcher__option.is-active{background:#fff;color:#111;outline:1px solid currentColor;outline-offset:-1px;text-decoration:underline;text-underline-offset:3px}" +
+      ".language-switcher__option:hover{text-decoration:underline;text-underline-offset:3px}.language-switcher__option:focus-visible{outline:2px solid #111;outline-offset:2px}" +
       "nav#navbar .nav-inner{max-width:min(1360px,100%);gap:1.25rem}" +
       "nav#navbar .logo{white-space:nowrap;flex:0 0 auto}" +
       ".nav .language-switcher{margin-left:4px}" +

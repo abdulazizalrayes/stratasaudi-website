@@ -16,14 +16,16 @@
   <script src="/assets/i18n-dictionary.js" defer></script>
   <script src="/assets/i18n.js" defer></script>
 <style>
-body{--ink:#111;--bg:white;--muted:#444;--accent:#111;--accent-strong:#111;--accent-soft:#f7f7f7;--line:#ccc;--surface:white;--surface-strong:#fff;--shadow:none;--radius:0;background:white}
+body{--ink:#111;--bg:white;--muted:#444;--accent:#111;--accent-strong:#111;--accent-soft:#fff;--line:#ccc;--surface:white;--surface-strong:#fff;--shadow:none;--radius:0;background:white}
 .site-header{background:white}
-.form-card,.note{border-top:1px solid #111;padding-inline:0}
+.form-card,.note{border:0;border-top:1px solid #111;padding-inline:0}
 .page-grid{gap:5vw}
 .page-intro h1{font:400 clamp(2rem,4vw,3.7rem)/1.17 Georgia,serif;letter-spacing:normal}
 input,textarea,.button,.nav-cta{border-radius:0}
 label:has([type=checkbox]){display:flex;align-items:baseline;font-weight:400}
-input[type=checkbox]{width:auto;accent-color:#111}
+input[type=checkbox]{appearance:none;flex:none;width:1.1rem;height:1.1rem;padding:0;border:1px solid #444;cursor:pointer;display:grid;place-content:center}
+input[type=checkbox]:checked::after{content:"";width:.36rem;height:.67rem;border:solid #111;border-width:0 2px 2px 0;transform:translateY(-.09rem) rotate(45deg)}
+@media(forced-colors:active){input[type=checkbox]{appearance:auto}input[type=checkbox]:checked::after{display:none}}
 input:focus,textarea:focus{outline:2px solid #555}
 .note a{text-decoration:underline;text-underline-offset:.22em}
 </style></head>

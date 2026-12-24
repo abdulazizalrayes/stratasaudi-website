@@ -2094,7 +2094,7 @@ window.StrataI18nDictionary = {
     "Pre-litigation technical advisory": "Consulenza tecnica precontenziosa",
     "Pre-Litigation Technical Advisory": "Consulenza tecnica pre-contenziosa",
     "Privacy": "Privacy",
-    "Privacy | Strata Saudi": "Privacy | Strata Saudi",
+    "Privacy | Strata Saudi": "Informativa sulla privacy | Strata Saudi",
     "Privacy notice for Strata Saudi website enquiries and analytics handling.": "Informativa sulla privacy per richieste sul sito web Strata Saudi e gestione delle analisi.",
     "Programme forensics and CPM analysis": "Analisi forense del cronoprogramma e del percorso critico (CPM)",
     "Project developers, main contractors, and procurement teams selecting critical vendors and subcontractors for large infrastructure and engineering projects.": "Sviluppatori di progetti, appaltatori principali e team di approvvigionamento selezionano fornitori e subappaltatori critici per grandi progetti infrastrutturali e di ingegneria.",

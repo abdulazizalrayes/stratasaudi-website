@@ -1,19 +1,5 @@
 (function () {
-  var pages = {
-    "/": { label: "Home" },
-    "/about": { label: "About" },
-    "/services": { label: "Mandates" },
-    "/counterparties": { label: "Counterparties" },
-    "/why-saudi": { label: "Risk Landscape" },
-    "/insights": { label: "Insights" },
-    "/faq": { label: "FAQ" },
-    "/ethics": { label: "Governance" },
-    "/contact": { label: "Confidential Enquiry" },
-  };
-
   var runtime = window.STRATA_RUNTIME_CONFIG || {};
-  var currentPath = window.location.pathname.replace(/\/$/, "") || "/";
-
   function escapeHtml(value) {
     return String(value || "")
       .replace(/&/g, "&amp;")
@@ -52,13 +38,7 @@
     return fallback;
   }
 
-  function navLink(path, label) {
-    var active = currentPath === path ? ' aria-current="page"' : "";
-    return '<a href="' + path + '"' + active + ">" + label + "</a>";
-  }
-
   function injectShell() {
-    var navTarget = document.querySelector("[data-site-shell='nav']");
     var footerTarget = document.querySelector("[data-site-shell='footer']");
     var year = new Date().getFullYear();
     var linkedIn = safeAbsoluteUrl(
@@ -72,30 +52,6 @@
       runtime.whatsappUrl,
       "https://wa.me/966500067865?text=Hello%20Strata%20Risk%20Advisory.%20I%20am%20contacting%20you%20through%20the%20Strata%20Saudi%20website%20regarding%20an%20enquiry.",
     );
-
-    if (navTarget) {
-      navTarget.innerHTML =
-        '<header class="site-header">' +
-        '  <div class="site-header__inner">' +
-        '    <a class="wordmark" href="/">' +
-        '      <span class="wordmark__name">Strata Saudi</span>' +
-        '      <span class="wordmark__tag">Engineering-led risk advisory</span>' +
-        "    </a>" +
-        '    <button class="menu-button" type="button" aria-label="Open navigation" data-menu-button>' +
-        "      <span></span><span></span><span></span>" +
-        "    </button>" +
-        '    <nav class="nav" data-menu>' +
-        navLink("/", "Home") +
-        navLink("/services", "Mandates") +
-        navLink("/counterparties", "Counterparties") +
-        navLink("/why-saudi", "Risk Landscape") +
-        navLink("/insights", "Insights") +
-        navLink("/contact", "Confidential Enquiry") +
-         '      <a class="nav-cta" href="/contact" data-cta="nav_cta">Request advisory review</a>' +
-        "    </nav>" +
-        "  </div>" +
-        "</header>";
-    }
 
     if (footerTarget) {
       footerTarget.innerHTML =
@@ -133,26 +89,35 @@
     var menuButton = document.querySelector("[data-menu-button]");
     var menu = document.querySelector("[data-menu]");
     if (menuButton && menu) {
+      var header = menu.closest(".site-header");
+      function setMenu(open) {
+        menuButton.setAttribute("aria-expanded", String(open));
+        menu.classList.toggle("is-open", open);
+        if (open) menu.querySelector("a").focus();
+      }
       menuButton.addEventListener("click", function () {
-        menu.classList.toggle("is-open");
+        setMenu(!menu.classList.contains("is-open"));
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && menu.classList.contains("is-open")) {
+          setMenu(false);
+          menuButton.focus();
+        }
+      });
+      document.addEventListener("focusin", function (event) {
+        if (menu.classList.contains("is-open") && !header.contains(event.target)) setMenu(false);
+      });
+      document.addEventListener("pointerdown", function (event) {
+        if (menu.classList.contains("is-open") && !header.contains(event.target)) setMenu(false);
+      });
+      window.matchMedia("(max-width: 1439px)").addEventListener("change", function () {
+        setMenu(false);
+      });
+      header.classList.add("menu-ready");
+      menu.addEventListener("click", function (event) {
+        if (event.target.closest("a")) setMenu(false);
       });
     }
-  }
-
-  function setupReveal() {
-    if (!("IntersectionObserver" in window)) return;
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) entry.target.classList.add("is-visible");
-        });
-      },
-      { threshold: 0.16 },
-    );
-
-    document.querySelectorAll(".reveal").forEach(function (node) {
-      observer.observe(node);
-    });
   }
 
   function bindTrackedDownloads() {
@@ -170,5 +135,4 @@
 
   injectShell();
   bindTrackedDownloads();
-  setupReveal();
 })();

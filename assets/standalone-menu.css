@@ -1,0 +1,83 @@
+/* Only the four templates with a standalone header load these rules. */
+:root { --subtle:#5c5c5c; color-scheme:only light; }
+::selection { color:#000; background:#fff; text-decoration:underline; }
+body:is([data-standalone="guide"],[data-standalone="insights"]) #navbar + .contact-bar { position:relative; }
+#navbar + :is(.quick-contact-bar,.contact-bar)::after {
+  content:""; position:absolute; inset:auto 0 0; border-bottom:1px solid #ccc; pointer-events:none;
+}
+html { scroll-padding-top:8rem; overflow-wrap:anywhere; }
+#navbar .logo { direction:ltr; }
+body[data-standalone="services"] #navbar .logo span { margin-inline-start:.3em; }
+#navbar button.hamburger {
+  border:0; background:transparent; color:#111; align-items:center;
+  justify-content:center; min-height:44px; min-width:44px; padding:0;
+}
+#navbar .nav-links a { text-align:start; }
+#navbar .nav-links .nav-contact-btn { text-align:center; }
+:focus-visible { outline:2px solid #111; outline-offset:3px; box-shadow:0 0 0 4px #fff; }
+footer .footer-geo, footer > p, .insight-section .section-label,
+.contact-section .section-label, .contact-section .contact-confidentiality { color:#525252; }
+body[data-standalone="guide"] footer { margin:0; }
+body[data-standalone="guide"] footer :is(p,a) { color:#484848; }
+body[data-standalone="guide"] .breadcrumbs a { text-decoration:underline; }
+body[data-standalone="services"] #navbar .nav-inner { height:72px; padding-block:0; }
+body[data-standalone="services"] .contact-bar { top:72px; }
+body[data-standalone="services"] main { margin-top:119px; }
+@media (max-width:1180px) {
+  #navbar .nav-inner { height:66px; padding-block:0; }
+  #navbar:not(.menu-ready) .hamburger { display:none; }
+  #navbar.menu-ready button.hamburger { display:flex; }
+  #navbar.menu-ready #navLinks { display:none; }
+  #navbar.menu-ready #navLinks.open {
+    display:flex; position:absolute; inset:100% 0 auto; flex-direction:column; flex-wrap:nowrap;
+    align-items:stretch; background:#fff; color:#171717; gap:0; padding:1rem 1.5rem;
+    max-height:calc(100dvh - 78px); overflow:auto; border-bottom:1px solid #aaa; transition:none;
+  }
+  #navbar #navLinks.open > a {
+    display:block; flex-shrink:0; padding:.7rem .2rem; margin:0;
+    font-size:.9rem; white-space:normal;
+  }
+  #navbar #navLinks.open .language-switcher { margin-block:.65rem; flex-wrap:wrap; align-self:start; max-width:100%; }
+  #navbar #navLinks.open .language-switcher__option { min-height:32px; }
+  #navbar:not(.menu-ready) { position:static; }
+  #navbar:not(.menu-ready) + :is(.quick-contact-bar,.contact-bar) { position:relative; top:auto; }
+  body[data-standalone] #navbar:not(.menu-ready) .nav-inner { flex-wrap:wrap; height:auto; padding:1rem; }
+  #navbar:not(.menu-ready) #navLinks {
+    display:flex; flex:1 0 100%; flex-wrap:wrap; flex-direction:row; justify-content:flex-start;
+    position:static; gap:.75rem; padding:.75rem 0; max-height:none; overflow:visible;
+  }
+  #navbar:not(.menu-ready) #navLinks a { margin:0; padding:.25rem; white-space:normal; }
+  #navbar:not(.menu-ready) #navLinks .nav-contact-btn { margin-left:0 !important; }
+  body[data-standalone="services"] #navbar:not(.menu-ready) ~ main { margin-top:0; }
+  #navbar:not(.menu-ready) ~ #riyadh { padding-top:2.5rem; }
+  body[data-standalone="home"] .quick-contact-bar { top:66px; }
+}
+@media (max-width:768px) {
+  body[data-standalone] #navbar.menu-ready .nav-inner { height:66px; padding-inline:1rem; }
+  #navbar button.hamburger { gap:5px; }
+  #navbar button.hamburger span { display:block; width:22px; height:2px; border-top:2px solid #111; }
+  body[data-standalone="services"] #navbar.menu-ready + .contact-bar { top:66px; }
+  body[data-standalone] #navbar + :is(.contact-bar,.quick-contact-bar) {
+    gap:clamp(.65rem,4vw,1.25rem); padding:0 .5rem; background:#fff;
+    flex-direction:row; align-items:center; justify-content:center; flex-wrap:wrap;
+  }
+  #navbar + :is(.contact-bar,.quick-contact-bar) a {
+    display:inline-flex; align-items:center; min-height:44px; color:#111;
+    text-transform:none; letter-spacing:normal; font-size:.82rem; line-height:1.4;
+  }
+  #navbar + .quick-contact-bar .email-contact-label { display:inline; }
+  #navbar + .quick-contact-bar svg,
+  #navbar + .contact-bar [data-contact-channel=email] [dir=ltr],
+  #navbar + .contact-bar [data-contact-channel=phone] span:first-child { display:none; }
+  body[data-standalone="services"] main { margin-top:110px; }
+  html { scroll-padding-top:10rem; }
+}
+@media (max-width:365px) {
+  #navbar .nav-inner { padding-inline:1rem; }
+  #navbar #navLinks.open { padding-inline:1rem; }
+  #navbar #navLinks.open .language-switcher__icon { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  *,*::before,*::after { animation:none !important; transition:none !important; }
+}

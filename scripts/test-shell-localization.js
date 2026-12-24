@@ -20,7 +20,7 @@ for (const language of ["en", "ar", "fr", "es", "it", "de"]) {
     title: "Contact", readyState: "loading",
     documentElement: { dataset: { language } },
     addEventListener: () => {},
-    querySelectorAll: (selector) => selector === "[data-site-shell]" ? [shell] : [],
+    querySelectorAll: (selector) => selector === '[data-site-shell="footer"]' ? [shell] : [],
     createTreeWalker: (root) => {
       assert.equal(root, shell, "already-localized main content must not be rewritten");
       let visited = false;

@@ -50,6 +50,7 @@ function isPublicHref(href) {
 
 function removePrivateNodes(root) {
   const selectors = [
+    '[data-site-shell="nav"]',
     "nav",
     "footer",
     "form",

@@ -62,7 +62,7 @@
             --mid: #444444;
             --subtle: #777777;
             --light-border: #d0d0d0;
-            --light-bg: #f7f7f7;
+            --light-bg: #ffffff;
             --white: #ffffff;
             --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
             --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -88,9 +88,9 @@
             z-index: 1000;
             background: var(--white);
             border-bottom: 1px solid var(--light-border);
-            transition: box-shadow 0.3s ease;
+            transition: border-color 0.3s ease;
         }
-        nav#navbar.scrolled { box-shadow: 0 1px 8px rgba(0,0,0,0.06); }
+        nav#navbar.scrolled { border-color: #aaa; }
 
         .nav-inner {
             max-width: 1120px;
@@ -133,10 +133,10 @@
             border: 1.5px solid var(--black);
             transition: background 0.25s, color 0.25s;
         }
-        .nav-contact-btn:hover { background: var(--black); color: var(--white) !important; }
+        .nav-contact-btn:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
         .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 5px; }
-        .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--black); transition: 0.3s; }
+        .hamburger span { display: block; width: 22px; height: 2px; border-top: 2px solid currentColor; transition: 0.3s; }
 
         /* Quick Contact Bar */
         .quick-contact-bar {
@@ -145,7 +145,7 @@
             left: 0;
             right: 0;
             z-index: 999;
-            background: var(--black);
+            background: var(--white);
             padding: 0.5rem 2rem;
             display: flex;
             justify-content: center;
@@ -157,7 +157,7 @@
             font-weight: 500;
             letter-spacing: 0.1em;
             text-transform: uppercase;
-            color: var(--white);
+            color: var(--black);
             text-decoration: none;
             display: flex;
             align-items: center;
@@ -166,7 +166,7 @@
             white-space: nowrap;
         }
         .quick-contact-bar a:hover { opacity: 0.7; }
-        .quick-contact-bar svg { width: 14px; height: 14px; fill: var(--white); }
+        .quick-contact-bar svg { width: 14px; height: 14px; fill: currentColor; }
         .quick-contact-bar .email-contact-label { display: none; }
 
         /* Hero CTA Button */
@@ -178,13 +178,13 @@
             font-weight: 600;
             letter-spacing: 0.12em;
             text-transform: uppercase;
-            color: var(--white);
-            background: var(--black);
+            color: var(--black);
+            background: var(--white);
             text-decoration: none;
             border: 1.5px solid var(--black);
             transition: background 0.25s, color 0.25s;
         }
-        .hero-cta:hover { background: transparent; color: var(--black); }
+        .hero-cta:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
         /* Hero */
         .hero {
@@ -241,7 +241,7 @@
             width: 3px;
             height: 3px;
             border-radius: 50%;
-            background: var(--light-border);
+            border: 1.5px solid var(--subtle);
         }
 
         .hero-geo {
@@ -339,11 +339,11 @@
             top: 0.6em;
             width: 6px;
             height: 1px;
-            background: var(--black);
+            border-top: 1px solid var(--black);
         }
 
         /* Services */
-        .services-section { background: var(--light-bg); }
+        .services-section { border-top: 1px solid var(--light-border); }
 
         .services-grid {
             display: grid;
@@ -405,7 +405,7 @@
             top: 0.55em;
             width: 5px;
             height: 1px;
-            background: var(--light-border);
+            border-top: 1px solid var(--light-border);
         }
 
         /* Law Firm Banner */
@@ -456,9 +456,9 @@
         }
 
         /* Insight Section */
-        .insight-section { background: var(--black); color: var(--white); }
-        .insight-section .section-label { color: rgba(255,255,255,0.4); }
-        .insight-section .section-title { color: var(--white); }
+        .insight-section { border-block: 1px solid var(--light-border); }
+        .insight-section .section-label { color: var(--mid); }
+        .insight-section .section-title { color: var(--black); }
 
         .insight-grid {
             display: grid;
@@ -468,12 +468,12 @@
         }
 
         .insight-item {
-            border-top: 1px solid rgba(255,255,255,0.12);
+            border-top: 1px solid var(--light-border);
             padding-top: 1.5rem;
         }
         .insight-item p {
             font-size: 0.92rem;
-            color: rgba(255,255,255,0.65);
+            color: var(--mid);
             line-height: 1.75;
         }
 
@@ -502,7 +502,7 @@
         }
 
         /* Founder */
-        .founder-section { background: var(--light-bg); }
+        .founder-section { border-block: 1px solid var(--light-border); }
 
         .founder-content {
             display: grid;
@@ -571,7 +571,7 @@
             top: 0.6em;
             width: 6px;
             height: 1px;
-            background: var(--black);
+            border-top: 1px solid var(--black);
         }
 
         /* Advisory Team */
@@ -623,21 +623,21 @@
             top: 0.6em;
             width: 6px;
             height: 1px;
-            background: var(--black);
+            border-top: 1px solid var(--black);
         }
 
         /* Contact */
         .contact-section {
-            background: var(--black);
-            color: var(--white);
+            border-top: 1px solid var(--light-border);
+            color: var(--black);
             text-align: center;
             padding: 8rem 2rem;
         }
-        .contact-section .section-label { color: rgba(255,255,255,0.4); }
-        .contact-section .section-title { color: var(--white); margin-bottom: 1rem; }
+        .contact-section .section-label { color: var(--mid); }
+        .contact-section .section-title { color: var(--black); margin-bottom: 1rem; }
         .contact-section p {
             font-size: 0.95rem;
-            color: rgba(255,255,255,0.55);
+            color: var(--mid);
             margin-bottom: 2rem;
             max-width: 500px;
             margin-left: auto;
@@ -649,13 +649,13 @@
             display: inline-block;
             font-family: var(--serif);
             font-size: 1.15rem;
-            color: var(--white);
+            color: var(--black);
             text-decoration: none;
-            border-bottom: 1px solid rgba(255,255,255,0.3);
+            border-bottom: 1px solid var(--subtle);
             padding-bottom: 0.2em;
             transition: border-color 0.3s;
         }
-        .contact-email:hover { border-color: var(--white); }
+        .contact-email:hover { border-color: var(--black); }
 
         .contact-channel-list {
             display: flex;
@@ -666,7 +666,7 @@
 
         .contact-confidentiality {
             font-size: 0.75rem;
-            color: rgba(255,255,255,0.3);
+            color: var(--mid);
             margin-top: 3rem;
             max-width: 480px;
             margin-left: auto;
@@ -677,20 +677,20 @@
 
         /* Footer */
         footer {
-            border-top: 1px solid rgba(255,255,255,0.08);
-            background: var(--black);
+            border-top: 1px solid var(--light-border);
+            background: var(--white);
             padding: 2rem;
             text-align: center;
         }
         footer p {
             font-size: 0.72rem;
-            color: rgba(255,255,255,0.3);
+            color: var(--mid);
             letter-spacing: 0.05em;
         }
         footer .footer-geo {
             margin-top: 0.5rem;
             font-size: 0.68rem;
-            color: rgba(255,255,255,0.45);
+            color: var(--mid);
             letter-spacing: 0.1em;
             text-transform: uppercase;
         }
@@ -743,27 +743,22 @@
             .quick-contact-bar .email-contact-label { display: none; }
         }
 
-        /* Animations */
-        .fade-up {
-            opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.7s ease, transform 0.7s ease;
-        }
-        .fade-up.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
     </style>
     <script src="/webmcp.js" defer></script>
     <script src="/assets/i18n-dictionary.js" defer></script>
   <script src="/assets/i18n.js" defer></script>
     <link rel="stylesheet" href="/assets/footer-resources.css">
+    <link rel="stylesheet" href="/assets/standalone-menu.css">
+    <script src="/assets/standalone-menu.js" defer></script>
 </head>
-<body>
+<body data-standalone="home">
 <!-- Navigation -->
 <nav id="navbar" role="navigation" aria-label="Main navigation">
     <div class="nav-inner">
         <a href="/" class="logo" aria-label="Strata Risk Advisory — Home">Strata<span>Risk Advisory</span></a>
+        <button type="button" class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+            <span></span><span></span><span></span>
+        </button>
         <div class="nav-links" id="navLinks">
             <a href="#about">About</a>
             <a href="/services.html">Services</a>
@@ -772,9 +767,6 @@
             <a href="/insights.html">Insights</a>
                     <a href="/fidic-claims-saudi-arabia.html">FIDIC Claims</a>
             <a href="/contact" data-cta="enquire" class="nav-contact-btn">Enquire</a>
-        </div>
-        <div class="hamburger" id="hamburger" aria-label="Toggle menu" role="button" tabindex="0" onclick="document.getElementById('navLinks').classList.toggle('open')">
-            <span></span><span></span><span></span>
         </div>
     </div>
 </nav>
@@ -1101,7 +1093,7 @@ html[dir=rtl] #riyadh :is(h1,.location,.hero-cta){letter-spacing:0;line-height:1
             <a href="tel:+966500067865" class="contact-email" data-contact-channel="phone"><span>Call Us</span> <span dir="ltr">+966 50 006 7865</span></a>
             <a href="https://wa.me/966500067865?text=Hello%20Strata%20Risk%20Advisory.%20I%20am%20contacting%20you%20through%20the%20Strata%20Saudi%20website%20regarding%20an%20enquiry." class="contact-email" data-contact-channel="whatsapp"><span>WhatsApp</span></a>
         </div>
-        <p style="font-size: 0.85rem; color: rgba(255,255,255,0.45); margin-top: 2.5rem; margin-bottom: 0.5rem; letter-spacing: 0.05em;">Kingdom Tower, Olaya, Riyadh<br>Kingdom of Saudi Arabia</p>
+        <p style="font-size: 0.85rem; color: var(--mid); margin-top: 2.5rem; margin-bottom: 0.5rem; letter-spacing: 0.05em;">Kingdom Tower, Olaya, Riyadh<br>Kingdom of Saudi Arabia</p>
         <p class="contact-confidentiality">All enquiries, engagements, and deliverables are governed by strict confidentiality. No client relationship or engagement is disclosed publicly without express written consent.</p>
     </div>
 </section>
@@ -1126,29 +1118,6 @@ html[dir=rtl] #riyadh :is(h1,.location,.hero-cta){letter-spacing:0;line-height:1
     // Navbar scroll effect
     window.addEventListener('scroll', () => {
         document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
-    });
-
-    // Fade-up animation on scroll
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-            }
-        });
-    }, { threshold: 0.12 });
-
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
-
-    // Smooth scroll for nav links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                document.getElementById('navLinks').classList.remove('open');
-            }
-        });
     });
 </script>
 <script src="/api/client-config.js" defer></script>

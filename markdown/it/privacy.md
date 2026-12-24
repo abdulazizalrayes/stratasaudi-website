@@ -1,5 +1,5 @@
 ---
-title: "Privacy | Strata Saudi"
+title: "Informativa sulla privacy | Strata Saudi"
 description: "Come Strata Risk Advisory tratta i dati del sito pubblico e le richieste riservate relative a mandati sui rischi di progetti sauditi."
 canonical: "https://www.stratasaudi.com/it/privacy"
 language: "it"
