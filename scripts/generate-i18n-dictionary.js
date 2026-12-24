@@ -2,11 +2,12 @@
 
 const fs = require("fs");
 const path = require("path");
+const { readDictionary } = require("../lib/i18n-renderer");
+const { writeGeneratedFile } = require("./safe-generated-files");
 
 const ROOT = path.join(__dirname, "..");
 const SITE_DIR = path.join(ROOT, "site");
 const OUTPUT_PATH = path.join(ROOT, "assets", "i18n-dictionary.js");
-const CACHE_PATH = path.join(ROOT, "tmp", "i18n-translation-cache.json");
 const LANGUAGES = ["ar", "fr", "es", "it", "de"];
 
 const SOURCE_OVERRIDES = {
@@ -271,19 +272,6 @@ function readSources() {
   return [...new Set(values.map(normalize).filter(isTranslatable))].sort((a, b) => a.localeCompare(b));
 }
 
-function readCache() {
-  try {
-    return JSON.parse(fs.readFileSync(CACHE_PATH, "utf8"));
-  } catch (_error) {
-    return {};
-  }
-}
-
-function writeCache(cache) {
-  fs.mkdirSync(path.dirname(CACHE_PATH), { recursive: true });
-  fs.writeFileSync(CACHE_PATH, `${JSON.stringify(cache, null, 2)}\n`);
-}
-
 function protectBrandTerms(value) {
   const terms = [
     "Strata Saudi",
@@ -485,14 +473,7 @@ function polishTranslation(value, language, source) {
   return output;
 }
 
-async function translate(source, language, cache) {
-  cache[language] = cache[language] || {};
-  if (cache[language][source]) {
-    const polished = polishTranslation(cache[language][source], language, source);
-    cache[language][source] = polished;
-    return polished;
-  }
-
+async function translate(source, language) {
   const protectedSource = protectBrandTerms(source);
   const url =
     "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=" +
@@ -506,9 +487,7 @@ async function translate(source, language, cache) {
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
       const body = await response.json();
       const translated = (body[0] || []).map((part) => part[0]).join("");
-      const restored = polishTranslation(restoreBrandTerms(translated, protectedSource.placeholders), language, source);
-      cache[language][source] = restored;
-      return restored;
+      return polishTranslation(restoreBrandTerms(translated, protectedSource.placeholders), language, source);
     } catch (error) {
       if (attempt === 4) throw new Error(`Failed to translate "${source}" to ${language}: ${error.message}`);
       await new Promise((resolve) => setTimeout(resolve, 350 * attempt));
@@ -516,39 +495,54 @@ async function translate(source, language, cache) {
   }
 }
 
-async function translateLanguage(language, sources, cache) {
-  const entries = {};
-  let index = 0;
-  const concurrency = 8;
-  async function worker() {
-    while (index < sources.length) {
-      const source = sources[index];
-      index += 1;
-      entries[source] = await translate(source, language, cache);
-      if (index % 50 === 0) {
-        process.stderr.write(`${language}: ${index}/${sources.length}\n`);
-        writeCache(cache);
+function validateReviewed(dictionary, sources) {
+  function requireKeys(record, keys) {
+    if (!record || typeof record !== "object" || Array.isArray(record) ||
+        Object.keys(record).length !== keys.length || keys.some((key) => !Object.hasOwn(record, key))) {
+      throw new Error("Reviewed JSON must match the expected languages and source strings.");
+    }
+  }
+  requireKeys(dictionary, LANGUAGES);
+  for (const language of LANGUAGES) {
+    requireKeys(dictionary[language], sources);
+    for (const source of sources) {
+      const value = dictionary[language][source];
+      if (typeof value !== "string" || !value.trim() || value.length > 4096 ||
+          /[<>\u0000-\u001f\u007f-\u009f\u2028\u2029]/u.test(value)) {
+        throw new Error(`Expected a plain-text translation for ${language}: ${source}`);
       }
     }
   }
-  await Promise.all(Array.from({ length: concurrency }, worker));
-  writeCache(cache);
-  return entries;
 }
 
+// Draft JSON goes only to stdout. Add --suggest to request translations for new text.
+// After review, run node scripts/generate-i18n-dictionary.js --apply-reviewed <file.json> offline.
 async function main() {
-  const sources = readSources();
-  const cache = readCache();
-  const dictionary = {};
-
-  for (const language of LANGUAGES) {
-    process.stderr.write(`Translating ${sources.length} strings to ${language}\n`);
-    dictionary[language] = await translateLanguage(language, sources, cache);
+  const args = process.argv.slice(2);
+  const current = readDictionary();
+  // Preserve approved strings used by shared components outside the HTML templates.
+  const sources = [...new Set([...Object.values(current).flatMap(Object.keys), ...readSources()])];
+  if (sources.some((source) => Object.hasOwn(Object.prototype, source))) {
+    throw new Error("Invalid dictionary source key.");
+  }
+  if (args.length === 2 && args[0] === "--apply-reviewed") {
+    const reviewed = JSON.parse(fs.readFileSync(args[1], "utf8"));
+    validateReviewed(reviewed, sources);
+    const payload = `window.StrataI18nDictionary = ${JSON.stringify(reviewed, null, 2)};\n`;
+    writeGeneratedFile(OUTPUT_PATH, payload);
+    return;
   }
 
-  const payload = `window.StrataI18nDictionary = ${JSON.stringify(dictionary, null, 2)};\n`;
-  fs.writeFileSync(OUTPUT_PATH, payload);
-  console.log(JSON.stringify({ ok: true, output: OUTPUT_PATH, sources: sources.length }, null, 2));
+  const suggest = args.length === 1 && args[0] === "--suggest";
+  if (args.length && !suggest) throw new Error("Expected --suggest or --apply-reviewed <file.json>.");
+  for (const language of LANGUAGES) {
+    for (const source of sources) {
+      if (!Object.hasOwn(current[language], source)) {
+        current[language][source] = suggest ? await translate(source, language) : null;
+      }
+    }
+  }
+  process.stdout.write(`${JSON.stringify(current, null, 2)}\n`);
 }
 
 main().catch((error) => {

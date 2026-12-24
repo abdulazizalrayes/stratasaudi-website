@@ -56,6 +56,47 @@ async function main() {
   assert(!serialized.includes("private-token"), "raw user agent leaked to persistent analytics");
   assert(!serialized.includes("OAI-SearchBot"), "raw user agent leaked to persistent analytics");
 
+  // Exercise the production analytics path entirely in memory. New catalog
+  // entries must be reviewed before they become analytics dimensions.
+  const patterns = require("../data/agent-question-taxonomy.json").question_patterns;
+  const services = require("../data/services.json").services;
+  const originalInfo = console.info;
+  const logs = [];
+  console.info = (...args) => logs.push(JSON.stringify(args));
+  try {
+    for (const [index, pattern] of patterns.entries()) {
+      const service = services[index % services.length].id;
+      outboundBody = "";
+      await recordAgentEvent("agent_question", {
+        question_pattern: pattern.id, question_topic: pattern.topic, matched_service: service,
+      });
+      const params = JSON.parse(outboundBody).events[0].params;
+      assert.strictEqual(params.question_topic, pattern.topic);
+      assert.strictEqual(params.question_pattern, pattern.id);
+      assert.strictEqual(params.matched_service, service);
+    }
+    for (const value of ["private_catalog_text", "__proto__", ["services"], { topic: "services" }]) {
+      outboundBody = "";
+      await recordAgentEvent("agent_question", {
+        question_pattern: value, question_topic: value, matched_service: value,
+      });
+      const params = JSON.parse(outboundBody).events[0].params;
+      assert.strictEqual(params.question_pattern, "");
+      assert.strictEqual(params.question_topic, "unknown");
+      assert.strictEqual(params.matched_service, "");
+    }
+    await recordAgentEvent("agent_question", {
+      question_pattern: "services_overview", question_topic: "private_catalog_text",
+    });
+    assert.strictEqual(JSON.parse(outboundBody).events[0].params.question_topic, "services");
+    assert(!outboundBody.includes("private_catalog_text"));
+    assert(!logs.join("").includes("private_catalog_text"));
+    await recordAgentEvent("agent_demand_record", { question_pattern: "services_overview" });
+    assert.strictEqual(JSON.parse(outboundBody).events[0].params.question_topic, "");
+  } finally {
+    console.info = originalInfo;
+  }
+
   const get = responseHarness();
   await publicResourceHandler({ method: "GET", url: "/llms.txt", headers: { "user-agent": "OAI-SearchBot" } }, get.res);
   assert.strictEqual(get.res.statusCode, 200);

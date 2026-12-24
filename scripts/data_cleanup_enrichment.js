@@ -6,6 +6,8 @@
 
 const fs = require("fs");
 const path = require("path");
+const { inspectOutput, writeGeneratedFile } = require("./safe-generated-files");
+const { setTimeout: delay } = require("node:timers/promises");
 
 const INPUT_FILE = process.env.DATA_CLEAN_INPUT || path.join(__dirname, "..", "data", "input.csv");
 const OUTPUT_FILE = process.env.DATA_CLEAN_OUTPUT || path.join(__dirname, "..", "data", "cleaned_output.csv");
@@ -70,11 +72,36 @@ function cleanRows(rows, headers) {
   return cleaned;
 }
 
-async function main() {
-  if (!fs.existsSync(INPUT_FILE)) {
-    console.error(`Input file not found: ${INPUT_FILE}`);
-    process.exit(1);
+// Serialize the full read, deduplication and publication across independent runs.
+// A lock left by an interrupted process must be inspected before removal.
+async function mergeOutput(headerLine, dataLines) {
+  const lock = OUTPUT_FILE + ".lock";
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.mkdirSync(lock, { mode: 0o700 });
+      break;
+    } catch (error) {
+      if (error.code !== "EEXIST" || attempt >= 100) throw error;
+      await delay(25);
+    }
   }
+  try {
+    const current = inspectOutput(OUTPUT_FILE, { read: true })?.text || "";
+    const [header, ...rows] = current.split(/\r?\n/);
+    if (current && header !== headerLine) throw new Error("Output CSV headers do not match input");
+    const key = (line) => line.split(",")[0].replace(/^"|"$/g, "");
+    const existingIds = new Set(rows.map(key));
+    const added = current ? dataLines.filter((line) => key(line) && !existingIds.has(key(line))) : dataLines;
+    if (current && added.length === 0) return;
+    const prefix = current || headerLine;
+    const content = prefix + (prefix.endsWith("\n") ? "" : "\n") + added.map((line) => line + "\n").join("");
+    writeGeneratedFile(OUTPUT_FILE, content, { mode: 0o600 });
+  } finally {
+    fs.rmdirSync(lock);
+  }
+}
+
+async function main() {
   const text = fs.readFileSync(INPUT_FILE, "utf8");
   const { headers, rows } = parseCSV(text);
   if (!headers.length) {
@@ -96,28 +123,7 @@ async function main() {
     }).join(",");
   });
   fs.mkdirSync(path.dirname(OUTPUT_FILE), { recursive: true });
-  if (!fs.existsSync(OUTPUT_FILE)) {
-    // New file: write header + all data lines
-    const content = [headerLine, ...dataLines].join("\n");
-    fs.writeFileSync(OUTPUT_FILE, content + "\n");
-  } else {
-    // Append mode: dedupe by id to avoid duplicates across batches
-    const existing = fs.readFileSync(OUTPUT_FILE, "utf8").split(/\r?\n/).filter(l => l.trim() !== "");
-    const existingIds = new Set();
-    for (let i = 1; i < existing.length; i++) {
-      const idToken = existing[i].split(",")[0];
-      const id = idToken ? idToken.replace(/^"|"$/g, "") : "";
-      if (id) existingIds.add(id);
-    }
-    const toAppend = dataLines.filter((line) => {
-      const idToken = line.split(",")[0];
-      const id = idToken ? idToken.replace(/^"|"$/g, "") : "";
-      return id && !existingIds.has(id);
-    });
-    if (toAppend.length > 0) {
-      fs.appendFileSync(OUTPUT_FILE, toAppend.join("\n") + "\n");
-    }
-  }
+  await mergeOutput(headerLine, dataLines);
   console.log(JSON.stringify({ input: INPUT_FILE, output: OUTPUT_FILE, rowsIn: rows.length, rowsOut: cleaned.length, headers }, null, 2));
 }
 

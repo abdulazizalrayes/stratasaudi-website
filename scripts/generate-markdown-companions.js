@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { inspectOutput, writeGeneratedFile } = require("./safe-generated-files");
 const { parse } = require("node-html-parser");
 
 const {
@@ -291,11 +292,11 @@ function main() {
 
   const changed = [];
   for (const item of generated) {
-    const existing = fs.existsSync(item.filePath) ? fs.readFileSync(item.filePath, "utf8") : "";
+    const existing = inspectOutput(item.filePath, { read: true })?.text;
     if (existing !== item.content) changed.push(path.relative(ROOT, item.filePath));
     if (!CHECK_MODE) {
       fs.mkdirSync(path.dirname(item.filePath), { recursive: true });
-      fs.writeFileSync(item.filePath, item.content);
+      writeGeneratedFile(item.filePath, item.content);
     }
   }
 

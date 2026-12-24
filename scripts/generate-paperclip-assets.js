@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { inspectOutput, writeGeneratedFile } = require("./safe-generated-files");
 
 const root = path.join(__dirname, "..");
 const skillsRegistryPath = path.join(root, "paperclip", "skills", "registry.json");
@@ -9,9 +10,7 @@ const projectInstructionPath = path.join(root, "STRATA_PROJECT_OPERATING_INSTRUC
 
 const skillsRegistry = JSON.parse(fs.readFileSync(skillsRegistryPath, "utf8"));
 const agentsRegistry = JSON.parse(fs.readFileSync(agentsRegistryPath, "utf8"));
-const promptOverrides = fs.existsSync(promptOverridesPath)
-  ? JSON.parse(fs.readFileSync(promptOverridesPath, "utf8"))
-  : {};
+const promptOverrides = JSON.parse(inspectOutput(promptOverridesPath, { read: true })?.text ?? "{}");
 const projectInstruction = fs.readFileSync(projectInstructionPath, "utf8").trim();
 const forceRegenerateCompanySkills = process.env.STRATA_FORCE_REGENERATE_COMPANY_SKILLS === "true";
 const forceRegenerateAgentPrompts = process.env.STRATA_FORCE_REGENERATE_AGENT_PROMPTS === "true";
@@ -19,14 +18,23 @@ const forceRegenerateAgentPrompts = process.env.STRATA_FORCE_REGENERATE_AGENT_PR
 const skillBaseDir = path.join(root, "paperclip", "company-skills");
 const agentPromptDir = path.join(root, "paperclip", "agents", "prompts");
 
-fs.mkdirSync(skillBaseDir, { recursive: true });
-fs.mkdirSync(agentPromptDir, { recursive: true });
+for (const directory of [skillBaseDir, agentPromptDir]) {
+  fs.mkdirSync(directory, { recursive: true });
+  if (!inspectOutput(directory, { directory: true })?.directory) throw new Error("Invalid Paperclip directory");
+}
+
+function assetPath(directory, id) {
+  if (typeof id !== "string" || !/^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(id)) {
+    throw new Error("Invalid Paperclip asset ID");
+  }
+  return path.join(directory, id);
+}
 
 let generatedSkillCount = 0;
 let preservedSkillCount = 0;
 
 for (const skill of skillsRegistry.skills) {
-  const target = path.join(skillBaseDir, skill.id);
+  const target = assetPath(skillBaseDir, skill.id);
   const body = `---
 name: ${skill.id}
 description: >
@@ -51,16 +59,22 @@ ${skill.purpose}
 ${skill.outputs.map((output) => `- ${output}`).join("\n")}
 `;
 
-  if (fs.existsSync(target) && !forceRegenerateCompanySkills) {
+  // A skill may be a legacy flat file or a directory containing SKILL.md.
+  let destination = path.join(target, "SKILL.md");
+  try {
+    fs.mkdirSync(target);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    const existing = inspectOutput(target, { directory: true });
+    if (!forceRegenerateCompanySkills) {
+      preservedSkillCount += 1;
+      continue;
+    }
+    if (!existing?.directory) destination = target;
+  }
+  if (!writeGeneratedFile(destination, body, { overwrite: forceRegenerateCompanySkills })) {
     preservedSkillCount += 1;
     continue;
-  }
-
-  if (fs.existsSync(target) && fs.statSync(target).isFile()) {
-    fs.writeFileSync(target, body);
-  } else {
-    fs.mkdirSync(target, { recursive: true });
-    fs.writeFileSync(path.join(target, "SKILL.md"), body);
   }
   generatedSkillCount += 1;
 }
@@ -107,14 +121,11 @@ ${agent.kpiOwnership.map((item) => `- ${item}`).join("\n")}
 - Escalate high-risk or final-decision work according to the governance path above.
 ${override && Array.isArray(override.additionalInstruction) ? `\n\n${override.additionalInstruction.join("\n")}` : ""}
 `;
-  const targetPath = path.join(agentPromptDir, `${agent.id}.md`);
-
-  if (fs.existsSync(targetPath) && !forceRegenerateAgentPrompts) {
+  const targetPath = assetPath(agentPromptDir, agent.id) + ".md";
+  if (!writeGeneratedFile(targetPath, body, { overwrite: forceRegenerateAgentPrompts })) {
     preservedAgentPromptCount += 1;
     continue;
   }
-
-  fs.writeFileSync(targetPath, body);
   generatedAgentPromptCount += 1;
 }
 
