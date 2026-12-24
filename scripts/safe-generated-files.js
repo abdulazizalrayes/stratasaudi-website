@@ -4,7 +4,7 @@ const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = fs.constants;
 
 // Inspect the opened object, never a separate pathname lookup. Nonblocking
 // opens let us reject FIFOs without waiting for a writer.
-function inspectOutput(file, { directory = false, read = false } = {}) {
+function inspectOutput(file, { directory = false, read = false, preserving = false } = {}) {
   if (O_NOFOLLOW === undefined) throw new Error("Safe output requires O_NOFOLLOW");
   let fd;
   try {
@@ -14,7 +14,18 @@ function inspectOutput(file, { directory = false, read = false } = {}) {
     throw error;
   }
   try {
-    const stat = fs.fstatSync(fd);
+    let stat = fs.fstatSync(fd);
+    // An exclusive publisher briefly has both staging and final links.
+    // Only a non-overwriting writer can wait for cleanup. Keep the same fd
+    // and reject a persistent hard link without reading or replacing it.
+    if (preserving && stat.isFile() && stat.nlink === 2) {
+      const wait = new Int32Array(new SharedArrayBuffer(4));
+      for (const ms of [1, 4, 16, 64]) {
+        Atomics.wait(wait, 0, 0, ms);
+        stat = fs.fstatSync(fd);
+        if (stat.nlink !== 2) break;
+      }
+    }
     if (directory && stat.isDirectory()) return { directory: true };
     if (!stat.isFile() || stat.nlink !== 1) throw new Error(`Unsafe output file: ${file}`);
     return { mode: stat.mode & 0o777, text: read ? fs.readFileSync(fd, "utf8") : undefined };
@@ -28,7 +39,7 @@ function inspectOutput(file, { directory = false, read = false } = {}) {
 function writeGeneratedFile(file, text, { overwrite = true, mode = 0o666 } = {}) {
   const parent = path.dirname(file);
   if (!inspectOutput(parent, { directory: true })?.directory) throw new Error(`Invalid output directory: ${parent}`);
-  const existing = inspectOutput(file);
+  const existing = inspectOutput(file, { preserving: !overwrite });
   if (existing && !overwrite) return false;
 
   const staging = fs.mkdtempSync(path.join(parent, ".strata-"));

@@ -43,6 +43,33 @@ function testPublication() {
   assert.throws(() => writeGeneratedFile(local("scripts"), "wrong"));
   assert.equal(read("existing"), "replacement");
 
+  // Model a competing creator between linkSync and removal of its staging link.
+  const stage = local("competing-stage");
+  fs.linkSync(file, stage);
+  const fstat = fs.fstatSync;
+  let observed;
+  try {
+    fs.fstatSync = (fd) => {
+      const stat = fstat(fd);
+      if (stat.isFile() && stat.nlink === 2 && observed === undefined) {
+        observed = fd;
+        fs.unlinkSync(stage);
+      } else if (observed !== undefined) {
+        assert.equal(fd, observed, "recheck the original descriptor");
+      }
+      return stat;
+    };
+    assert.equal(writeGeneratedFile(file, "skipped", { overwrite: false }), false);
+    assert.notEqual(observed, undefined);
+  } finally {
+    fs.fstatSync = fstat;
+  }
+  fs.linkSync(file, stage);
+  assert.throws(() => writeGeneratedFile(file, "wrong", { overwrite: false }), /Unsafe output file/);
+  assert.throws(() => writeGeneratedFile(file, "wrong"), /Unsafe output file/);
+  fs.unlinkSync(stage);
+  assert.equal(read("existing"), "replacement");
+
   // A competing creator wins between staging and publication.
   const link = fs.linkSync;
   try {
