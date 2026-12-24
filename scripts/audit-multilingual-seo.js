@@ -57,9 +57,11 @@ function checkStructuredData(html, page, language, canonical) {
     const article = nodesOfType("Article")[0];
     expect(article?.url === canonical && article.mainEntityOfPage === canonical &&
       article["@id"] === `${canonical}#article` && article.inLanguage === language &&
-      article.headline === root.querySelector("h1").text.trim() && article.dateModified === page.lastmod &&
+      article.headline === root.querySelector("h1").text.trim() &&
       article.isPartOf["@id"] === `${publicUrlForRoute("/insights", language)}#webpage`,
     `${canonical}: article identity mismatch`);
+    expect(article.dateModified === page.articleModified && page.articleModified === "2026-12-21",
+      `${canonical}: FIDIC article revision date mismatch`);
     expect(!/\b20\b/.test(article.description), `${canonical}: stale clause number`);
   }
   if (page.path === "/insights") {
@@ -144,12 +146,18 @@ expect(
   countMatches(/<loc>/g, sitemap) === PAGE_SEO_ROUTES.length * SUPPORTED_LANGUAGES.length,
   "sitemap: URL count mismatch",
 );
+const sitemapDates = new Map();
+for (const entry of parse(sitemap).querySelectorAll("url")) {
+  const loc = entry.querySelector("loc")?.text;
+  const dates = entry.querySelectorAll("lastmod");
+  expect(dates.length === 1, `sitemap: ${loc} must have one lastmod`);
+  sitemapDates.set(loc, dates[0]?.text);
+}
 for (const page of PAGE_SEO_ROUTES) {
   for (const language of SUPPORTED_LANGUAGES) {
-    expect(
-      sitemap.includes(`<loc>${publicUrlForRoute(page.path, language.code)}</loc>`),
-      `sitemap: ${language.code} ${page.path} URL missing`,
-    );
+    const loc = publicUrlForRoute(page.path, language.code);
+    expect(sitemapDates.has(loc), `sitemap: ${loc} URL missing`);
+    expect(sitemapDates.get(loc) === page.lastmod, `sitemap: ${loc} expected lastmod ${page.lastmod}`);
   }
 }
 expect(!imageSitemap.includes(".html"), "image sitemap: .html URL remains");
